@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🔍 ForgeryLens 
+# 🔍 ForgeryLens  
 
 **Can a small CNN spot an edited receipt from a single image? A measured study, with an interactive studio to inspect the answer.**
 
