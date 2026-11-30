@@ -1,67 +1,64 @@
 import type { ReactNode } from 'react';
 import type { ResultsData } from '@/lib/results';
+import './results-mosaic.css';
 
-const percentage = (value: number) => (value * 100).toFixed(2) + '%';
+const pct = (value: number) => (value * 100).toFixed(2) + '%';
 
-function DataTable({ label, headings, children }: { label: string; headings: string[]; children: ReactNode }) {
-  return <div className="static-data-scroll" role="region" aria-label={label} tabIndex={0} data-lenis-prevent>
-    <table>
-      <thead><tr>{headings.map(heading => <th key={heading} scope="col">{heading}</th>)}</tr></thead>
-      <tbody>{children}</tbody>
-    </table>
-  </div>;
+function Tile({ title, note, headings, rows, children }: {
+  title: string; note: string; headings: string[]; rows: (string | number)[][]; children: ReactNode;
+}) {
+  return <article className="result-tile">
+    <h3>{title}</h3><p>{note}</p>{children}
+    <details><summary>View data table</summary>
+      <div className="result-scroll" tabIndex={0} role="region" aria-label={title} data-lenis-prevent>
+        <table aria-label={title}><thead><tr>{headings.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
+          <tbody>{rows.map((row,i) => <tr key={i}><th scope="row">{row[0]}</th>{row.slice(1).map((v,j) => <td key={j}>{v}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  </article>;
 }
 
-export function StaticResults({ data }: { data: ResultsData }) {
-  const initial = data.risk[0];
-  const previewThresholds = data.risk.filter((point, index) =>
-    index === 0 || point.confidence === 0.55 || index === data.risk.length - 1);
-  const reliabilityGroups = [
-    { label: 'Detector', bins: data.reliability },
-    { label: 'Constant prevalence', bins: data.constant_reliability },
-  ];
-  return <div className="static-results">
-    <DataTable label="Published cohort results" headings={['Cohort', 'Receipts', 'AUROC', 'Macro F1', 'ECE']}>
-      {data.cohorts.map(row => <tr key={row.name}>
-        <th scope="row">{row.name}</th><td>{row.documents.toLocaleString('en-US')}</td>
-        <td>{row.auroc.toFixed(4)}</td><td>{row.macro_f1.toFixed(4)}</td><td>{row.ece.toFixed(4)}</td>
-      </tr>)}
-    </DataTable>
-    <p>Frozen retrospective results. Macro F1 uses the 0.50 binary cutoff. Lower expected calibration error (ECE) is better.</p>
-    <details className="static-detail"><summary>Development confidence and review counts</summary>
-      <p>At the lowest saved confidence threshold ({percentage(initial.confidence)}), {initial.review_count} of {data.development_documents} receipts met the frozen review cutoff, including {initial.edits_caught} edits and {initial.false_flags} false flags.</p>
-      <DataTable label="Example saved confidence thresholds" headings={['Confidence', 'Coverage', 'Accepted error', 'Reviews', 'Edits', 'False flags']}>
-        {previewThresholds.map(point => <tr key={point.confidence}>
-          <th scope="row">{percentage(point.confidence)}</th><td>{percentage(point.coverage)}</td>
-          <td>{point.accepted_error === null ? 'Undefined' : percentage(point.accepted_error)}</td>
-          <td>{point.review_count}</td><td>{point.edits_caught}</td><td>{point.false_flags}</td>
-        </tr>)}
-      </DataTable>
-      <a className="inline-link" href="/data/results.json">View all {data.risk.length} saved thresholds in the results JSON</a>
-    </details>
-    <details className="static-detail"><summary>Reliability bins and resource trade-offs</summary>
-      <DataTable label="Reliability on the development split" headings={['Model', 'Receipts', 'Mean estimate', 'Observed edits']}>
-        {reliabilityGroups.map(({ label, bins }) =>
-          bins.map(bin => <tr key={label + '-' + bin.bin}>
-            <th scope="row">{label}</th><td>{bin.count}</td>
-            <td>{percentage(bin.mean_probability)}</td><td>{percentage(bin.observed_fraction)}</td>
-          </tr>))}
-      </DataTable>
-      <p>Development recall at a fixed budget of {data.review_budget} reviews.</p>
-      <DataTable label="Pareto trade-offs" headings={['Model', 'Size (MiB)', 'p95 (ms)', 'Recall']}>
-        {data.pareto.map(row => <tr key={row.id}><th scope="row">{row.id}</th>
-          <td>{row.checkpoint_mib.toFixed(2)}</td><td>{row.p95_ms.toFixed(1)}</td><td>{percentage(row.recall)}</td>
-        </tr>)}
-      </DataTable>
-    </details>
-    <details className="static-detail"><summary>Stress conditions and data sources</summary>
-      <p>The same {data.stress_pairs} development pairs were tested across all conditions.</p>
-      <DataTable label="Development stress results" headings={['Condition', 'AUROC', 'Edited recall', 'False-positive rate']}>
-        {data.stress.map(row => <tr key={row.id}><th scope="row">{row.id}</th>
-          <td>{row.auroc.toFixed(4)}</td><td>{percentage(row.recall)}</td><td>{percentage(row.fpr)}</td>
-        </tr>)}
-      </DataTable>
-      <ul className="static-sources">{Object.values(data.sources).map(source => <li key={source.path}><code>{source.path}</code></li>)}</ul>
-    </details>
-  </div>;
+function Plot({ points, diagonal = false, x, y }: {
+  points: {x:number; y:number; baseline?:boolean}[]; diagonal?:boolean; x:string; y:string;
+}) {
+  return <figure className="result-plot"><svg viewBox="0 0 280 145" role="img" aria-label={y+' versus '+x+', both axes run from zero to one'}>
+    <path d="M24 8v115h244" stroke="currentColor" fill="none"/>
+    {diagonal && <path d="M24 123L268 8" stroke="currentColor" strokeDasharray="4 4"/>}
+    {points.map((p,i)=><circle key={i} cx={24+244*p.x} cy={123-115*p.y} r={p.baseline?5:3.5} fill={p.baseline?'none':'var(--lime)'} stroke={p.baseline?'var(--on-dark)':'var(--ink)'}/>)}
+    <g fill="currentColor" fontSize="10"><text x="8" y="13">1</text><text x="11" y="133">0</text><text x="263" y="136">1</text></g>
+  </svg><figcaption>{y} vs. {x}</figcaption></figure>;
+}
+
+export function StaticResults({data}:{data:ResultsData}) {
+  const bins = [...data.reliability.map(b=>({...b,model:'Detector'})),...data.constant_reliability.map(b=>({...b,model:'Constant prevalence'}))];
+  const limits = Object.entries(data.limits).map(([key,{observed,target}])=>{
+    const minimum = ['coverage','priority_recall','shifted_f1'].includes(key);
+    return [key.replaceAll('_',' '), observed ?? 'Undefined', (minimum?'≥ ':'≤ ')+target,
+      observed === null ? 'Undefined' : (minimum ? observed>=target : observed<=target) ? 'Met' : 'Missed'];
+  });
+  const count = (status:string)=>limits.filter(row=>row[3]===status).length;
+  return <>
+    <div className="result-mosaic">
+      <Tile title="Cohort AUROC" note="Both retrospective cohorts ranked edited receipts close to chance." headings={['Retrospective cohort','Receipts','AUROC','Macro F1','ECE']} rows={data.cohorts.map(r=>[r.name,r.documents,r.auroc.toFixed(4),r.macro_f1,r.ece])}>
+        <div className="cohort-bars">{data.cohorts.map(r=><div key={r.name}><p>{r.name}<b>{r.auroc.toFixed(4)}</b></p><div className="score-track"><i style={{width:pct(r.auroc)}}/></div></div>)}<div className="score-axis"><span>0</span><span>0.5 · Chance</span><span>1</span></div></div>
+      </Tile>
+      <Tile title="Missed targets" note="Frozen study targets across detection, calibration, and compute." headings={['Measure','Observed','Target','Outcome']} rows={limits}>
+        <strong className="missed-count">{count('Missed')}</strong><p>{count('Met')} met · {count('Undefined')} undefined</p>
+      </Tile>
+      <Tile title="Reliability" note="Development bins. Filled dots show the detector and rings show constant prevalence. The diagonal marks perfect calibration." headings={['Model','Bin','Receipts','Mean estimate','Observed edits']} rows={bins.map(b=>[b.model,b.bin,b.count,pct(b.mean_probability),pct(b.observed_fraction)])}>
+        <Plot diagonal points={bins.map(b=>({x:b.mean_probability,y:b.observed_fraction,baseline:b.model==='Constant prevalence'}))} x="estimated probability" y="Observed edit rate"/>
+      </Tile>
+      <Tile title="Stress conditions" note={'AUROC on the same '+data.stress_pairs+' development pairs under each condition.'} headings={['Condition','AUROC','Edited recall','False-positive rate']} rows={data.stress.map(r=>[r.id,r.auroc.toFixed(4),pct(r.recall),pct(r.fpr)])}>
+        <div className="stress-bars">{data.stress.map(r=><div key={r.id}><span>{r.id}</span><div className="score-track"><i style={{width:pct(r.auroc)}}/></div><b>{r.auroc.toFixed(3)}</b></div>)}</div>
+      </Tile>
+      <Tile title="Risk and coverage" note="Each point represents a saved development threshold. Error is undefined when no receipts are accepted." headings={['Confidence','Coverage','Accepted error','Reviews','Edits','False flags']} rows={data.risk.map(r=>[pct(r.confidence),pct(r.coverage),r.accepted_error===null?'Undefined':pct(r.accepted_error),r.review_count,r.edits_caught,r.false_flags])}>
+        <Plot points={data.risk.flatMap(r=>r.accepted_error===null?[]:[{x:r.coverage,y:r.accepted_error}])} x="coverage" y="Accepted error"/>
+      </Tile>
+      <Tile title="Size vs. latency" note={'Development measurements at a budget of '+data.review_budget+' reviews.'} headings={['Model','Size (MiB)','Median (ms)','p95 (ms)','Recall']} rows={data.pareto.map(r=>[r.id,r.checkpoint_mib.toFixed(2),r.median_ms.toFixed(1),r.p95_ms.toFixed(1),pct(r.recall)])}>
+        <div className="cost-list"><b>Checkpoint</b><b>MiB</b><b>p95 ms</b>{data.pareto.map(r=><div key={r.id}><span>{r.id}</span><strong>{r.checkpoint_mib.toFixed(2)}</strong><strong>{r.p95_ms.toFixed(1)}</strong></div>)}</div>
+      </Tile>
+    </div>
+    <details className="static-detail"><summary>Data sources</summary><ul className="static-sources">{Object.values(data.sources).map(s=><li key={s.path}><code>{s.path}</code></li>)}</ul><a className="inline-link" href="/data/results.json">Published results JSON</a></details>
+  </>;
 }

@@ -1,0 +1,12 @@
+.study-hero{position:relative;isolation:isolate;overflow:clip;width:100vw;margin-left:calc(50% - 50vw);height:max(660px,calc(100svh - 6rem));background:var(--ink);color:var(--on-dark)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:54px 54px}
+.hero-word{display:block;font:400 clamp(6rem,18vw,17rem)/.88 var(--font-display);text-transform:uppercase;color:var(--lime)}
+.hero-start,.hero-end,.hero-intro,.hero-hud,.hero-art{position:absolute}
+.hero-start{left:5%;top:8%}.hero-end{right:5%;bottom:9%;text-align:right}.hero-end p{margin:.6rem 0 1rem}.hero-intro{right:5%;top:8%;max-width:19ch}.hero-art{inset:13% 25% 10%;display:grid;place-items:center;pointer-events:none}.hero-sheet{height:100%;max-width:100%;transform:rotate(-6deg);filter:drop-shadow(12px 18px 0 #0006)}.hero-tiles{opacity:0}
+.hero-hud{left:5%;bottom:6%;background:var(--ink-raised);border-left:2px solid var(--lime);padding:.9rem 1rem;font-size:.84rem}.hero-hud p,.hero-hud label{display:flex;align-items:center;gap:.5rem}.hero-hud input{accent-color:var(--lime);min-height:44px}.hero-hud small{color:var(--muted-foreground)}.hero-hud strong{display:block;margin-bottom:.4rem}
+@media(max-width:700px){.study-hero{height:auto;min-height:calc(100svh - 6rem);display:grid;grid-template-columns:1fr;padding:1.5rem 5%;gap:1rem}.hero-start,.hero-end,.hero-intro,.hero-hud,.hero-art{position:relative;inset:auto}.hero-start{font-size:25vw}.hero-intro{max-width:30ch}.hero-art{height:270px;grid-area:3/1}.hero-end{grid-area:3/1;align-self:end;pointer-events:none}.hero-end a{pointer-events:auto}.hero-art{justify-items:start;padding-left:3%}.hero-end p{max-width:16ch;margin-left:auto;background:var(--ink)}.hero-end .hero-word{text-shadow:2px 2px var(--ink)}.hero-hud{justify-self:stretch}}
+@media(min-width:701px){.hero-start{font-size:clamp(6rem,14vw,14rem)}.hero-art{inset:16% 23% 10% 40%}}
+@media (max-height: 480px) and (min-width: 701px) {
+  .study-hero { height: 34rem; }
+  .hero-art { inset-block: 16%; }
+}

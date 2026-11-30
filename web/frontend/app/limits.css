@@ -1,0 +1,26 @@
+.limits-band {
+  width:100vw; margin:clamp(3rem,7vw,7rem) 0 0 calc(50% - 50vw);
+  padding:clamp(2rem,5vw,5rem) max(5vw,calc((100vw - 70rem)/2));
+  background:var(--paper);color:var(--on-light);color-scheme:light;
+  --border:#b8b6af;--muted-foreground:#494943;--accent:#22231c;--ring:#34352c;
+}
+.limits-intro,.footer-notes {display:flex;justify-content:space-between;align-items:end;gap:2rem}
+.limits-intro {padding-bottom:2rem}
+.limits-intro h2 {font:400 clamp(6rem,13vw,13rem)/.88 var(--font-display)}
+.limits-intro p {max-width:35ch;line-height:1.45}
+.limits-band .limits-list details {padding:.4rem 0}
+.limits-band summary {display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:1rem;font:400 clamp(1.6rem,3vw,2.6rem)/1.05 var(--font-display)}
+.limits-band summary::after {content:'+';font:400 1.6rem var(--font-text)}
+.limits-band details[open] summary::after {content:'−'}
+.limits-band details[open] {padding-bottom:1.35rem}
+.limits-band .limits-table td {font-family:var(--font-text);font-variant-numeric:tabular-nums}
+.limits-band .limits-table th:first-child {padding-left:0}
+.limits-band .inline-link {color:var(--on-light);text-decoration:underline;text-underline-offset:.2em;padding-block:.65rem}
+.study-footer {background:var(--ink);padding:1.5rem 5vw 2.5rem}
+.footer-inner {max-width:70rem;margin:auto}
+.study-footer nav {display:flex;flex-wrap:wrap;gap:.4rem 1.75rem}
+.study-footer a {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.25em}
+.footer-wordmark {font:400 clamp(4rem,18vw,16rem)/1 var(--font-display);text-transform:uppercase;margin-block:1.25rem;color:var(--on-dark)}
+.footer-notes {align-items:start;border-top:1px solid var(--border);padding-top:1rem;color:var(--muted-foreground);font-size:.88rem}
+.footer-notes p:last-child {max-width:42ch}
+@media(max-width:44rem){.limits-intro,.footer-notes{display:grid;gap:1rem}.limits-band .limits-table{table-layout:auto}.limits-band .limits-table th:first-child{width:32%}.limits-band .limits-table td:last-child{white-space:nowrap}}

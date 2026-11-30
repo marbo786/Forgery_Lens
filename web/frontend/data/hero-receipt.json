@@ -1,0 +1,42 @@
+{
+  "width": 336,
+  "height": 480,
+  "rows": [
+    [
+      "Paper clips",
+      "12.77",
+      143
+    ],
+    [
+      "Envelope",
+      "20.45",
+      185
+    ],
+    [
+      "Index cards",
+      "20.10",
+      215
+    ],
+    [
+      "Field book",
+      "18.05",
+      264
+    ],
+    [
+      "Envelope",
+      "8.32",
+      293
+    ],
+    [
+      "Envelope",
+      "9.07",
+      332
+    ],
+    [
+      "Paper clips",
+      "9.64",
+      377
+    ]
+  ],
+  "replacement": "18.91"
+}

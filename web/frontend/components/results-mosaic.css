@@ -1,0 +1,19 @@
+#results-heading {font:400 clamp(3.5rem,8vw,8rem)/.92 var(--font-display);text-transform:uppercase}
+.result-mosaic {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-block:2rem}
+.result-tile {min-width:0;grid-column:span 7;padding:clamp(1rem,2.3vw,2.25rem);background:var(--ink-raised);border:1px solid var(--border);border-radius:3px}
+.result-tile:nth-child(2),.result-tile:nth-child(3),.result-tile:nth-child(6){grid-column:span 5}
+.result-tile h3 {font:400 clamp(2rem,4vw,3.5rem)/1 var(--font-display);text-transform:uppercase}
+.result-tile p,.result-plot figcaption {color:var(--muted-foreground);font-size:.9rem;line-height:1.45;margin-top:.6rem}
+.result-tile summary {display:list-item;cursor:pointer;padding-block:.8rem;font-size:.86rem}
+.result-tile details {border-top:1px solid var(--border);margin-top:1rem}
+.result-scroll {overflow:auto}.result-scroll table {border-collapse:collapse;width:100%;font-size:.83rem}.result-scroll :is(th,td){text-align:left;padding:.5rem;border-bottom:1px solid var(--border)}
+.missed-count {display:block;font:400 7rem/1 var(--font-display);margin-top:.5rem}
+.cohort-bars {margin-block:1.5rem}.cohort-bars p,.score-axis {display:flex;justify-content:space-between;gap:.7rem}
+.score-track {height:.75rem;position:relative;background:#363632;margin:.35rem 0 1rem}.score-track i {display:block;height:100%;background:var(--series)}
+.score-track::after {content:'';position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--on-dark)}
+.score-axis {font-size:.8rem;color:var(--muted-foreground)}
+.result-plot {margin:1rem 0}.result-plot svg {width:100%;height:145px;color:var(--muted-foreground)}
+.stress-bars {margin-top:1rem}.stress-bars>div {display:grid;grid-template-columns:minmax(8rem,1fr) 1.4fr auto;gap:.6rem;align-items:center;font-size:.8rem}.stress-bars .score-track{margin:.3rem 0;height:.4rem}
+.cost-list {display:grid;grid-template-columns:1fr auto auto;gap:.65rem 1rem;align-items:baseline;margin-block:1.3rem;font-size:.88rem}.cost-list>div {display:contents}.cost-list>b{color:var(--muted-foreground)}
+@media(max-width:48rem){.result-mosaic{grid-template-columns:1fr}.result-mosaic .result-tile{grid-column:auto}}
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.result-tile{animation:result-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 30%}.result-tile:nth-child(even){animation-range:entry 2% entry 35%}@keyframes result-reveal{from{clip-path:inset(0 0 14%)}to{clip-path:inset(0)}}}}

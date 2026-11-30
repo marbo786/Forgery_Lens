@@ -1,39 +1,68 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const links = [['demo', 'Demo'], ['results', 'Results'], ['method', 'Method'], ['limits', 'Limits']] as const;
+const links = [['demo', 'Studio'], ['method', 'Method'], ['results', 'Results'], ['limits', 'Limits']] as const;
+const repository = 'https://github.com/marbo786/Forgery_Lens';
 
 export function ActiveNavigation() {
-  const [current, setCurrent] = useState<string | undefined>();
-
-  function update() {
-    const header = document.querySelector('[data-scroll-header]')?.getBoundingClientRect().bottom ?? 0;
-    let section;
-    for (const [id] of links) {
-      const top = document.querySelector('#' + id + ' [data-scroll-heading]')?.getBoundingClientRect().top;
-      if (top !== undefined && top <= header + 28) section = id;
-    }
-    setCurrent(section);
-  }
+  const header = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLDialogElement>(null);
+  const [current, setCurrent] = useState<string>();
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    let pending = 0;
+    let frame = 0;
+    const desktop = matchMedia('(min-width: 48rem)');
+    function update() {
+      frame = 0;
+      const edge = header.current?.getBoundingClientRect().bottom ?? 0;
+      let active;
+      for (const section of document.querySelectorAll('main section[id]')) {
+        if (section.getBoundingClientRect().top <= edge + 28) active = section.id;
+      }
+      setCurrent(active);
+      setScrolled(window.scrollY > 8);
+      if (desktop.matches && menu.current?.open) menu.current.close();
+    }
     function schedule() {
-      if (!pending) pending = requestAnimationFrame(() => { pending = 0; update(); });
+      if (!frame) frame = requestAnimationFrame(update);
     }
     const observer = new ResizeObserver(schedule);
-    window.addEventListener('scroll', schedule, { passive: true });
     observer.observe(document.body);
+    window.addEventListener('scroll', schedule, { passive: true });
+    desktop.addEventListener('change', schedule);
     update();
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
-      cancelAnimationFrame(pending);
       window.removeEventListener('scroll', schedule);
+      desktop.removeEventListener('change', schedule);
     };
   }, []);
 
-  return <nav aria-label="Main navigation">{links.map(([id, label]) =>
-    <a key={id} href={'#' + id} aria-current={current === id ? 'location' : undefined}>{label}</a>,
-  )}</nav>;
+  function sectionLinks(inDialog = false) {
+    return links.map(([id, label]) => (
+      <a key={id} href={'#' + id} aria-current={current === id ? 'location' : undefined}
+        onClick={inDialog ? () => menu.current?.close() : undefined}>{label}</a>
+    ));
+  }
+
+  return (
+    <header className="site-header" ref={header} data-scroll-header data-scrolled={scrolled}>
+      <p className="research-strip">Research prototype. The model performs near chance. Do not use for real reimbursement or fraud decisions.</p>
+      <div className="header-inner">
+        <nav className="desktop-links" aria-label="Main navigation">{sectionLinks()}</nav>
+        <button className="menu-trigger" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded={open}
+          onClick={() => { menu.current?.showModal(); setOpen(true); }}>Menu</button>
+        <a className="site-wordmark" href="#main">ForgeryLens</a>
+        <a className="repository-link" href={repository}>GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+      <dialog id="site-menu" className="mobile-menu" ref={menu} aria-label="Site menu" data-lenis-prevent onClose={() => setOpen(false)}>
+        <button autoFocus onClick={() => menu.current?.close()}>Close menu</button>
+        <nav aria-label="Mobile navigation">{sectionLinks(true)}</nav>
+      </dialog>
+    </header>
+  );
 }

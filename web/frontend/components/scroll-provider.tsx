@@ -32,7 +32,9 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
     let restorePosition: number | null = null;
     let headerOffset = anchorGap;
     let syncFrame = 0;
+    root.dataset.enhanced = '';
     let motionRequest = 0;
+    let revertMotion: (() => void) | undefined;
 
     function position(current: Anchor) {
       const target = current.target;
@@ -138,7 +140,8 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
     }
 
     function destroyLenis() {
-      lenis?.destroy();
+      revertMotion?.();
+      revertMotion = undefined;
       lenis = null;
     }
 
@@ -150,9 +153,25 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (lenis) return;
-      void import('lenis').then(({ default: Scroll }) => {
+      void Promise.all([import('lenis'), import('gsap'), import('gsap/ScrollTrigger'), import('@gsap/react')]).then(([{ default: Scroll }, { gsap }, { ScrollTrigger }, { useGSAP }]) => {
         if (request !== motionRequest) return;
-        lenis = new Scroll({ autoRaf: true, lerp: 0.13, syncTouch: false, anchors: false });
+        gsap.registerPlugin(ScrollTrigger, useGSAP);
+        const media = gsap.matchMedia();
+        media.add('(prefers-reduced-motion: no-preference)', () => {
+          const scroll = new Scroll({ autoRaf: false, lerp: 0.13, syncTouch: false, anchors: false });
+          lenis = scroll;
+          const tick = (time: number) => scroll.raf(time * 1000);
+          const unsubscribe = scroll.on('scroll', () => ScrollTrigger.update());
+          gsap.ticker.lagSmoothing(0);
+          gsap.ticker.add(tick);
+          return () => {
+            gsap.ticker.remove(tick);
+            unsubscribe();
+            scroll.destroy();
+            lenis = null;
+          };
+        });
+        revertMotion = () => media.revert();
       }).catch(() => {});
     }
 
@@ -174,6 +193,7 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
     setMotionPreference();
 
     return () => {
+      delete root.dataset.enhanced;
       motionRequest++;
       destroyLenis();
       window.cancelAnimationFrame(syncFrame);

@@ -2,10 +2,11 @@
 
 import { Grid2X2, Minus, Plus, RotateCcw } from 'lucide-react';
 import { useRef, useState } from 'react';
+import specimen from '../../public/specimen.json';
 import type { Analysis } from '@/lib/receipt-client';
 
-export function ReceiptViewer({ src, name, result, scanning }: {
-  src: string; name: string; result?: Analysis; scanning: boolean;
+export function ReceiptViewer({ src, name, result, scanning, showEdit }: {
+  src: string; name: string; result?: Analysis; scanning: boolean; showEdit: boolean;
 }) {
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -17,6 +18,10 @@ export function ReceiptViewer({ src, name, result, scanning }: {
   const low = Math.min(...tiles.map(tile => tile.logit));
   const high = Math.max(...tiles.map(tile => tile.logit));
   const top = result?.top_tile;
+
+  const edit = specimen.edit_region;
+  const misses = top && (top.x >= edit.x + edit.width || edit.x >= top.x + top.width ||
+    top.y >= edit.y + edit.height || edit.y >= top.y + top.height);
 
   function scale(next: number) {
     const value = Math.max(1, Math.min(3, next));
@@ -73,16 +78,19 @@ export function ReceiptViewer({ src, name, result, scanning }: {
             ))}
             {top && <>
               <rect x={top.x * 1000} y={top.y * 1000} width={top.width * 1000} height={top.height * 1000}
-                fill="none" stroke="#5b2700" strokeWidth="4" vectorEffect="non-scaling-stroke" />
+                fill="none" stroke="#171714" strokeWidth="4" vectorEffect="non-scaling-stroke" />
               <rect x={top.x * 1000} y={top.y * 1000} width={top.width * 1000} height={top.height * 1000}
-                fill="none" stroke="#ffca80" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                fill="none" stroke="#c5f84c" strokeWidth="2" vectorEffect="non-scaling-stroke" />
             </>}
+            {showEdit && <rect x={edit.x*1000} y={edit.y*1000} width={edit.width*1000} height={edit.height*1000}
+              fill="none" stroke="#161614" strokeWidth="2" strokeDasharray="5 3" vectorEffect="non-scaling-stroke"/>}
           </svg>}
         </figure>
       </div>
       {result && (
         <div className="overlay-controls">
           <span><i aria-hidden="true" /> Highest-scoring tile</span>
+          {showEdit && <span>Dashed outline: ground truth. {misses ? 'The highlight misses this edit.' : 'The highlight overlaps this edit.'}</span>}
           {tiles.length > 0 && <>
             <label><input type="checkbox" checked={heat} onChange={(event) => setHeat(event.currentTarget.checked)} /> Tile heatmap</label>
             <label>Opacity <input type="range" min="0" max="1" step=".01" value={opacity} disabled={!heat}

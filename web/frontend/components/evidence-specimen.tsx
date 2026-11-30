@@ -1,100 +1,81 @@
 'use client';
 
-import { useState, type CSSProperties, type PointerEvent } from 'react';
-import { decisionLabels, percent, type Analysis, type Bounds } from '@/lib/receipt-client';
+import { useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+import { CircleHelp, ArrowDownRight } from 'lucide-react';
+import { decisionLabels, percent, type Analysis } from '@/lib/receipt-client';
 import specimen from '../../public/specimen.json';
-import editedImage from './assets/receipt-hero.webp';
-import originalImage from './assets/receipt-original-hero.webp';
+import paper from '@/data/hero-receipt.json';
 
-const specimens = [
-  { id: 'edited', label: 'Edited', image: editedImage },
-  { id: 'original', label: 'Original', image: originalImage },
-] as const;
-
-type SpecimenId = (typeof specimens)[number]['id'];
 export type SavedEvidence = Pick<Analysis, 'decision' | 'calibrated_probability' | 'confidence' | 'top_tile' | 'tiles'>;
+const edit = specimen.edit_region;
+const width = paper.width;
+const height = paper.height;
 
-function boxStyle({ x, y, width, height }: Bounds): CSSProperties {
-  return { left: x * 100 + '%', top: y * 100 + '%', width: width * 100 + '%', height: height * 100 + '%' };
-}
-
-const sameOrigin = (a: Bounds, b: Bounds) => a.x === b.x && a.y === b.y;
-
-export function EvidenceSpecimen({ evidence }: { evidence: Record<SpecimenId, SavedEvidence> }) {
+export function EvidenceSpecimen({ evidence }: { evidence: Record<'edited' | 'original', SavedEvidence> }) {
+  const root = useRef<HTMLElement>(null);
   const [split, setSplit] = useState(100);
-  const [scan, setScan] = useState(0);
-  const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
-  const selected = split === 0 ? 'original' : 'edited';
-  const underPointer = hover && split < 100 && hover.x >= split ? 'original' : selected;
-  const result = evidence[selected];
-  const active = evidence[underPointer];
-  const hoveredTile = hover ? active.tiles?.find(tile =>
-    hover.x >= tile.x * 100 && hover.x < (tile.x + tile.width) * 100 &&
-    hover.y >= tile.y * 100 && hover.y < (tile.y + tile.height) * 100) : undefined;
-  const topTile = result.tiles?.find(tile => sameOrigin(tile, result.top_tile));
+  const result = split ? evidence.edited : evidence.original;
+  const tile = result.top_tile;
+  const misses = tile.x >= edit.x + edit.width || edit.x >= tile.x + tile.width ||
+    tile.y >= edit.y + edit.height || edit.y >= tile.y + tile.height;
 
-  function track(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== 'mouse') return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    setHover({ x: 100 * (event.clientX - bounds.left) / bounds.width,
-      y: 100 * (event.clientY - bounds.top) / bounds.height });
-  }
+  useGSAP(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia();
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      const intro = gsap.timeline({ defaults: { duration: .55, ease: 'power2.out' } });
+      intro.from('.hero-grid', { opacity: 0 }).from('.hero-word', { clipPath: 'inset(0 0 100% 0)' }, 0)
+        .from('.hero-sheet', { y: 20, rotation: -12 }, .08)
+        .fromTo('.lens-sweep', { y: -60 }, { y: 0, duration: .65 }, .28)
+        .from('.hero-hud, .hero-end a', { opacity: .4 }, .85);
+      const scroll = gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true } });
+      scroll.to('.hero-start', { xPercent: -8 }, 0).to('.hero-end h1, .hero-end .hero-word', { xPercent: 8 }, 0)
+        .to('.hero-sheet', { rotation: 0, scale: 1.05 }, 0).fromTo('.hero-tiles', {opacity: 0}, {opacity: .4}, 0);
+    });
+    media.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+      const section = root.current!;
+      const move = (e: PointerEvent) => {
+        const r = section.getBoundingClientRect();
+        gsap.to('.hero-art', { x: ((e.clientX-r.left)/r.width-.5)*12, duration: .3, overwrite: true });
+      };
+      section.addEventListener('pointermove', move);
+      return () => { section.removeEventListener('pointermove', move); gsap.killTweensOf(section.querySelector('.hero-art')); };
+    });
+    return () => media.revert();
+  }, {scope: root});
 
-  return (
-    <aside className="evidence-panel" aria-labelledby="evidence-title">
-      <div className="evidence-header">
-        <h2 id="evidence-title">Fictional receipt</h2>
-        <div className="evidence-select" role="group" aria-label="Receipt specimen">
-          {specimens.map(specimen => (
-            <button key={specimen.id} type="button" aria-label={specimen.label + ' specimen'}
-              aria-pressed={selected === specimen.id && (split === 0 || split === 100)}
-              onClick={() => { setSplit(specimen.id === 'edited' ? 100 : 0); setHover(null); }}>
-              {specimen.label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="evidence-body">
-        <figure className="evidence-figure">
-          <div className="evidence-paper" onPointerMove={track} onPointerLeave={() => setHover(null)}
-            role="img" aria-label={split === 0 ? 'Original fictional Paper Trail receipt' : split === 100
-              ? 'Edited fictional Paper Trail receipt' : 'Split view of the edited and original fictional receipts'}>
-            {split < 100 && <img src={originalImage.src} width={originalImage.width} height={originalImage.height} alt="" />}
-            <div className="specimen-edited-layer" style={{ clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' }}>
-              <img src={editedImage.src} width={editedImage.width} height={editedImage.height} alt="" fetchPriority="high" />
-              {split < 100 && <span className="specimen-edit-region" aria-hidden="true" style={boxStyle(specimen.edit_region)} />}
-              <span className="evidence-tile" aria-hidden="true" style={boxStyle(evidence.edited.top_tile)} />
-            </div>
-            {split === 0 && <span className="evidence-tile" aria-hidden="true" style={boxStyle(result.top_tile)} />}
-            {split > 0 && split < 100 && <span className="specimen-divider" aria-hidden="true" style={{ left: split + '%' }} />}
-            {hoveredTile && <span className="specimen-hover-tile" aria-hidden="true" style={boxStyle(hoveredTile)} />}
-            {hover && <span className="specimen-loupe" aria-hidden="true" style={{
-              left: hover.x + '%', top: hover.y + '%',
-              backgroundImage: 'url(' + (underPointer === 'edited' ? editedImage.src : originalImage.src) + ')',
-              backgroundPosition: hover.x + '% ' + hover.y + '%',
-            }} />}
-            {scan > 0 && <span key={scan} className="specimen-sweep" aria-hidden="true" />}
-          </div>
-          <figcaption><span aria-hidden="true" /> Highest-scoring tile{split > 0 && split < 100 && ' · Dashed outline marks the known edit'}</figcaption>
-          <label className="specimen-range">Compare original and edited
-            <input type="range" min="0" max="100" value={split} aria-valuetext={split + '% edited visible'}
-              onChange={event => { setSplit(event.currentTarget.valueAsNumber); setHover(null); }} />
-          </label>
-        </figure>
-        <div className="evidence-readout" aria-live="polite">
-          <p className="evidence-source">Saved model output</p>
-          <p className="decision" data-decision={result.decision}>{decisionLabels[result.decision]}</p>
-          <dl>
-            <div><dt>Estimated edit probability</dt><dd>{percent(result.calibrated_probability)}</dd></div>
-            <div><dt>Prediction confidence</dt><dd>{percent(result.confidence)}</dd></div>
-          </dl>
-          <p className="specimen-score">{hoveredTile ? 'Hovered tile' : 'Highest tile'} logit
-            <strong>{(hoveredTile ?? topTile)?.logit.toFixed(3) ?? 'Unavailable'}</strong>
-          </p>
-          {split > 0 && split < 100 && <p className="specimen-score-source">Readout for the edited specimen</p>}
-          <button type="button" className="specimen-scan-button" onClick={() => setScan(value => value + 1)}>Replay scan</button>
-        </div>
-      </div>
-    </aside>
-  );
+  return <section ref={root} className="study-hero" aria-label="ForgeryLens introduction">
+    <div className="hero-grid" aria-hidden="true" />
+    <h1 className="sr-only">ForgeryLens</h1>
+    <span className="hero-start hero-word" aria-hidden="true">Forgery</span>
+    <p className="hero-intro">Explore how a frozen model reads a fictional receipt, tile by tile.</p>
+    <div className="hero-art"><svg className="hero-sheet" viewBox="0 0 336 480" role="img" aria-label="Fictional receipt comparison with ground truth and model tile">
+      <defs>
+        <clipPath id="edited-area"><rect width={width*split/100} height={height}/></clipPath>
+        <clipPath id="lens-circle"><circle cx="115" cy="201" r="60"/></clipPath>
+        <g id="paper-art" fontFamily="Arial, sans-serif" fill="#252522">
+          <rect width={width} height={height} fill="#e3e2de"/>
+          <text x="42" y="55" fontSize="30">PAPER TRAIL</text><text x="42" y="81" fontSize="14">FICTIONAL RESEARCH SPECIMEN</text>
+          <path d="M42 100.5h253 M42 411.5h253" stroke="currentColor" color="#252522"/>
+          {paper.rows.map(([label,amount,y])=><text key={y} x="42" y={y} fontSize="16">{label}<tspan x="229">{amount}</tspan></text>)}
+          <text x="42" y="444" fontSize="14">DEMO / NO TRANSACTION</text>
+          <g clipPath="url(#edited-area)"><rect x={edit.x*width} y={edit.y*height} width={edit.width*width} height={edit.height*height} fill="white"/>
+            <text x="229" y={paper.rows[4][2]} fontSize="16">{paper.replacement}</text>
+            <rect x={edit.x*width} y={edit.y*height} width={edit.width*width} height={edit.height*height} fill="none" stroke="#242420" strokeWidth="3" strokeDasharray="5 4"/></g>
+        </g>
+      </defs>
+      <use href="#paper-art"/>
+      <g className="hero-tiles" fill="none" stroke="#373730">{result.tiles?.map(t=><rect key={t.x+'-'+t.y} x={t.x*width} y={t.y*height} width={t.width*width} height={t.height*height}/>)}</g>
+      {[6,2].map(stroke=><rect key={stroke} x={tile.x*width} y={tile.y*height} width={tile.width*width} height={tile.height*height} fill="none" stroke={stroke===6?'#242420':'#c5f84c'} strokeWidth={stroke}/>)}
+      <g className="lens-sweep"><g clipPath="url(#lens-circle)"><use href="#paper-art" transform="translate(115 201) scale(1.6) translate(-115 -201)"/></g>
+        <circle cx="115" cy="201" r="61" fill="none" stroke="#252522" strokeWidth="9"/><circle cx="115" cy="201" r="65" fill="none" stroke="#bdbdb6" strokeWidth="2"/></g>
+    </svg></div>
+    <div className="hero-end"><span className="hero-word" aria-hidden="true">Lens</span><p>A receipt forensics research study</p><a className="control control-primary" href="#demo">Open the studio <ArrowDownRight aria-hidden="true"/></a></div>
+    <div className="hero-hud"><strong>Saved model output</strong><p><CircleHelp size={16}/> {decisionLabels[result.decision]} · {percent(result.calibrated_probability)} edit probability</p>
+      <label>Original <input type="range" min="0" max="100" value={split} aria-label="Compare original and edited receipt" aria-valuetext={split+'% edited visible'} onChange={e=>setSplit(e.target.valueAsNumber)}/> Edited</label>
+      <small>Dashed = ground truth · Solid = model’s top tile.<br/>{misses?'The highlight misses this edit.':'The highlight overlaps this edit.'}</small></div>
+  </section>;
 }

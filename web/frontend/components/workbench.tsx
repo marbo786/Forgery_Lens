@@ -1,42 +1,27 @@
-import { ArrowDownRight, ScanLine } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ActiveNavigation } from '@/components/active-navigation';
-import { ThemeToggle } from '@/components/theme-toggle';
 import { StaticResults } from '@/components/static-results';
 import { ChartExplorer } from '@/components/chart-explorer';
 import { DemoLoader } from '@/components/demo-loader';
-import { ModelLimits } from '@/components/model-limits';
+import { ModelLimits, studyLinks } from '@/components/model-limits';
 import Pipeline from '@/components/pipeline';
-import { steps } from '@/lib/pipeline-steps';
 import type { ResultsData } from '@/lib/results';
 
-const repository = 'https://github.com/marbo786/Forgery_Lens';
+import '../app/limits.css';
 
 export function Workbench({ evidence, data }: { evidence: ReactNode; data: ResultsData }) {
   return (
     <div className="preview workbench">
       <a className="skip-link" href="#main">Skip to main content</a>
-      <div className="workbench-chrome" data-scroll-header>
-        <div className="research-banner persistent-banner" role="note">
-          Research prototype, not for real reimbursement decisions. Saved outputs from a frozen model that performs near chance.
-        </div>
-        <header className="masthead wrap workbench-header">
-          <a className="wordmark" href="#main"><span className="wordmark-icon" aria-hidden="true"><ScanLine size={20} strokeWidth={1.7} /></span>ForgeryLens</a>
-          <ActiveNavigation />
-          <ThemeToggle />
-        </header>
-      </div>
+      <ActiveNavigation />
       <main className="wrap workbench-main" id="main" tabIndex={-1}>
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-text">
-            <h1 id="hero-title">Receipt edits,<br /><em>under review.</em></h1>
-            <p>See the model's highest-scoring region and review decision on a fictional receipt.</p>
-            <a className="control control-primary" href="#demo">Open the receipt studio <ArrowDownRight size={18} aria-hidden="true" /></a>
-          </div>
-          {evidence}
+        {evidence}
+        <section id="method" className="method-band" aria-labelledby="method-heading">
+          <h2 id="method-heading" data-scroll-heading tabIndex={-1}>How it works</h2>
+          <Pipeline />
         </section>
         <section className="work-section" id="demo" aria-labelledby="demo-heading">
-          <div className="section-heading"><h2 id="demo-heading" data-scroll-heading tabIndex={-1}>Receipt studio</h2><p>Choose a fictional receipt to inspect the recorded tile scores.</p></div>
+          <div className="studio-heading"><span className="studio-lens" aria-hidden="true"><svg viewBox="0 0 336 480"><use href="#paper-art"/></svg></span><div><h2 id="demo-heading" data-scroll-heading tabIndex={-1}>Inspect a receipt</h2><p>Inspect the model’s highest-scoring tile or preview your own image.</p></div></div>
           <DemoLoader />
         </section>
         <section className="work-section" id="results" aria-labelledby="results-heading">
@@ -44,20 +29,27 @@ export function Workbench({ evidence, data }: { evidence: ReactNode; data: Resul
           <StaticResults data={data} />
           <ChartExplorer />
         </section>
-        <section className="work-section" id="method" aria-labelledby="method-heading">
-          <div className="section-heading"><h2 id="method-heading" data-scroll-heading tabIndex={-1}>How it works</h2></div>
-          <details className="static-detail method-transcript"><summary>Read the five steps</summary>
-            <ol>{steps.map(step => <li key={step.title}><strong>{step.title}</strong><p>{step.text}</p></li>)}</ol>
-          </details>
-          <Pipeline />
-        </section>
-        <section className="work-section" id="limits" aria-labelledby="limits-heading">
-          <div className="section-heading"><h2 id="limits-heading" data-scroll-heading tabIndex={-1}>Limits and model card</h2></div>
+        <section className="limits-band" id="limits" aria-labelledby="limits-heading">
+          <div className="limits-intro">
+            <h2 id="limits-heading" data-scroll-heading tabIndex={-1}>Limits</h2>
+            <p>The detector ranks edits close to chance. These results show where it missed its targets and what that means for receipt review.</p>
+          </div>
           <ModelLimits data={data} />
         </section>
       </main>
-      <footer className="wrap workbench-footer">
-        <span>ForgeryLens · AI341 Deep Neural Networks</span><a href={repository}>Project repository</a>
+      <footer className="study-footer">
+        <div className="footer-inner">
+          <nav aria-label="Study resources">
+            <a href={studyLinks.repository}>Repository</a>
+            <a href={studyLinks.report}>Course report (PDF)</a>
+            <a href={studyLinks.modelCard}>Model card</a>
+          </nav>
+          <p className="footer-wordmark">ForgeryLens</p>
+          <div className="footer-notes">
+            <p>AI341 Deep Neural Networks</p>
+            <p>Evaluation uses research datasets. The sample receipts in the Studio are fictional.</p>
+          </div>
+        </div>
       </footer>
     </div>
   );

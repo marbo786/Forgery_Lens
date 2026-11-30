@@ -1,7 +1,12 @@
 import { Check, CircleAlert } from 'lucide-react';
 import type { ResultsData } from '@/lib/results';
 
-const repository = 'https://github.com/marbo786/DL_Project';
+const repository = 'https://github.com/marbo786/Forgery_Lens';
+export const studyLinks = {
+  repository,
+  report: repository + '/blob/main/docs/ForgeryLens_Technical_Report.pdf',
+  modelCard: repository + '/blob/main/docs/MODEL_CARD.md',
+};
 
 export function ModelLimits({ data }: { data: ResultsData }) {
   const formatPercent = (value: number) => (value * 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) + '%';
@@ -30,7 +35,7 @@ export function ModelLimits({ data }: { data: ResultsData }) {
           })}</tbody>
         </table></div>
         <p>Before deferral, the frozen cutoff on WildReceipt found {formatPercent(data.published_shift.binary_recall)} of edits at {formatPercent(data.published_shift.binary_fpr)} genuine false positives. The confidence gate covered {formatPercent(data.published_shift.coverage)} with {formatPercent(data.published_shift.accepted_error)} accepted error. Estimated queue load assumes 1% edit prevalence.</p>
-        <a className="inline-link" href={repository + '/blob/main/docs/ForgeryLens_Technical_Report.pdf'}>Read the published course report</a>
+        <a className="inline-link" href={studyLinks.report}>Read the published course report</a>
       </details>
       <details><summary>Intended use and false accusations</summary>
         <p>Use this course prototype to inspect signs of visual edits. A wrong flag can delay a legitimate payment or draw unnecessary suspicion. Confirm the claim against transaction records before escalating. An inconclusive result calls for standard manual review.</p>

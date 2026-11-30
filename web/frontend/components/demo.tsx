@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { FileImage, ScanLine, UploadCloud } from 'lucide-react';
+import { CircleHelp, FileImage, ListChecks, ScanLine, TriangleAlert, UploadCloud } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import original from '../../public/original.png';
 import edited from '../../public/edited.png';
@@ -21,10 +21,12 @@ type State = { status: 'idle' | 'validating' } | { status: 'working'; progress: 
   { status: 'ready'; result: ReceiptResult } | { status: 'failed'; message: string };
 
 function Findings({ result, saved }: { result: Analysis; saved: boolean }) {
+  const Icon = result.decision === 'inconclusive' ? CircleHelp : result.decision === 'prioritize_review' ? TriangleAlert : ListChecks;
   const probability = percent(result.calibrated_probability);
   return (
     <div className="findings">
-      <div className="decision" data-decision={result.decision}>{decisionLabels[result.decision]}</div>
+      <p className="finding-source">{saved ? 'Saved model output' : 'Live model output'}</p>
+      <div className="decision" data-decision={result.decision}><Icon size={18} aria-hidden="true"/> {decisionLabels[result.decision]}</div>
       <div className="probability" role="meter" aria-label="Estimated edit probability" aria-valuemin={0}
         aria-valuemax={100} aria-valuenow={result.calibrated_probability * 100} aria-valuetext={probability}>
         <div className="dial" aria-hidden="true">
@@ -156,6 +158,9 @@ export default function Demo() {
     : selection?.kind === 'file' ? { src: selection.url, name: 'Selected receipt image' } : null;
   const uploaded = state.status === 'working' && state.progress.phase === 'uploading' ? state.progress.percent : null;
 
+  const surfaceState = dragging ? 'drag' : state.status === 'working' ? state.progress.phase
+    : state.status === 'ready' ? (result ? 'result' : 'unsupported') : state.status;
+
   return (
     <div className="demo-body">
       <div className="demo-tools">
@@ -173,16 +178,17 @@ export default function Demo() {
           <input ref={fileInput} id={inputId} type="file" className="sr-only-file" tabIndex={-1}
             aria-label="Choose a receipt image" accept="image/jpeg,image/png,image/webp"
             onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; if (file) void takeFile(file); }} />
-          <div onDragEnter={(event) => { event.preventDefault(); dragDepth.current++; setDragging(true); }}
+          <div className="studio-surface" data-state={surfaceState} onDragEnter={(event) => { event.preventDefault(); dragDepth.current++; setDragging(true); }}
             onDragOver={(event) => event.preventDefault()} onDragLeave={(event) => { event.preventDefault(); if (--dragDepth.current <= 0) setDragging(false); }}
             onDrop={(event) => { event.preventDefault(); dragDepth.current = 0; setDragging(false);
               const file = event.dataTransfer.files[0]; if (file) void takeFile(file); }}>
+            {dragging && <div className="drag-prompt">Drop to preview this receipt</div>}
             {preview
-              ? <ReceiptViewer key={version} {...preview} result={result} scanning={working} />
+              ? <ReceiptViewer key={version} {...preview} result={result} showEdit={selection?.kind === 'sample' && selection.sample === 'edited'} scanning={working && mode === 'live'} />
               : <button type="button" className="dropzone" data-dragging={dragging}
                   onClick={() => fileInput.current?.click()}>
                   <span className="drop-icon"><UploadCloud size={30} strokeWidth={1.4} aria-hidden="true" /></span>
-                  <strong>Drop a receipt here</strong><span>or choose a file</span>
+                  <strong>{state.status === 'validating' ? 'Checking the image' : 'Drop a receipt here'}</strong><span>or choose a file</span>
                   <small>JPEG, PNG, WebP · up to 8 MiB</small>
                 </button>}
           </div>
@@ -201,7 +207,7 @@ export default function Demo() {
             {state.status === 'validating' && <p>Checking the image…</p>}
             {working && <div className="processing-panel" role="status">
               <ScanLine size={23} aria-hidden="true" />
-              <p>{state.progress.phase === 'uploading' ? 'Uploading receipt…' : 'Inspecting receipt…'}</p>
+              <p>{mode === 'saved' ? 'Loading saved model output.' : state.progress.phase === 'uploading' ? 'Uploading receipt…' : 'Inspecting receipt…'}</p>
               {state.progress.phase === 'uploading' && <progress max={100} value={uploaded ?? undefined} aria-label="Upload progress" />}
               {state.slow && <p>The research server may be waking up. Keep this tab open or switch to saved samples.</p>}
               <Button type="button" variant="outline" onClick={() => { cancel(); setState({ status: 'idle' }); }}>Cancel</Button>

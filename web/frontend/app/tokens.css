@@ -1,25 +1,30 @@
 :root {
   color-scheme: dark;
-  --background: #141311;
-  --workbench: #1a1815;
-  --card: #211e1a;
-  --muted: #2a2520;
-  --foreground: #f1e9db;
-  --muted-foreground: #c1b6a7;
-  --border: #4b4339;
-  --control-border: #827464;
-  --accent: #ebbd87;
-  --accent-foreground: #281b11;
+  --ink: #0C0C0B;
+  --ink-raised: #161614;
+  --lime: #C5F84C;
+  --on-dark: #F5F3EF;
+  --on-light: #11110F;
+  --background: var(--ink);
+  --workbench: var(--ink-raised);
+  --card: var(--ink-raised);
+  --muted: #252522;
+  --foreground: var(--on-dark);
+  --muted-foreground: #c1c0ba;
+  --border: #42423d;
+  --control-border: #777771;
+  --accent: var(--lime);
+  --accent-foreground: var(--on-light);
   --ring: var(--accent);
-  --paper: #fffdf5;
+  --paper: #F5F3EF;
   --marker: #a34800;
   --series: #a4bdba;
   --grain-opacity: .055;
-  --decision-review: var(--accent);
+  --decision-review: #ffbf91;
   --decision-queue: #a9cdb2;
   --decision-inconclusive: #d8cdbd;
   --font-text: var(--font-inter), 'Segoe UI', sans-serif;
-  --font-display: Georgia, Cambria, 'Times New Roman', serif;
+  --font-display: var(--font-bebas), Impact, sans-serif;
   --font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
   --size-small: 0.8125rem;
   --size-body: 1rem;
@@ -42,23 +47,4 @@
   --motion-quick: 150ms;
   --motion-value: 320ms;
   --motion-reveal: 540ms;
-}
-
-[data-theme='light'] {
-  color-scheme: light;
-  --background: #eeeae2;
-  --workbench: #e3ded3;
-  --card: #f7f3eb;
-  --muted: #e9e2d5;
-  --foreground: #2d251e;
-  --muted-foreground: #61564a;
-  --border: #bfb3a1;
-  --control-border: #887866;
-  --accent: #79431f;
-  --accent-foreground: #fff8ed;
-  --series: #405f5c;
-  --grain-opacity: .03;
-  --decision-queue: #2e5d46;
-  --decision-inconclusive: #5b5145;
-  --shadow-paper: 0 10px 28px #54402d33;
 }
