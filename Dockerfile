@@ -3,7 +3,6 @@ WORKDIR /app
 COPY api/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 COPY api /app/api
-COPY web/public /app/web/public
 COPY release/model.npz release/summary.json release/ablations.json release/calibration.json release/robustness.json /app/release/
 RUN adduser --system --uid 10001 forgerylens
 USER 10001

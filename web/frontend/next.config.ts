@@ -4,7 +4,7 @@ const config: NextConfig = {
   output: 'export',
   trailingSlash: true,
   images: { unoptimized: true },
-  experimental: { cpus: 1, workerThreads: true },
+  experimental: { cpus: 1 },
 };
 
 export default config;

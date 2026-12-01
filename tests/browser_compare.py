@@ -96,7 +96,7 @@ def main():
         expect(page.get_by_text("malformed.png")).to_be_visible()
         compare.click()
         expect(page.locator("#comparison-status")).to_contain_text("readable")
-        external = Path("web/public/comparison-examples/north-quay.png")
+        external = Path("web/reference/comparison-examples/north-quay.png")
         page.locator('input[name="candidate"]').set_input_files(external)
         expect(compare).to_be_enabled()
         for width, height in ((1340, 850), (820, 1180), (360, 780)):
@@ -113,8 +113,8 @@ def main():
         page.get_by_role("button", name="Clear", exact=True).click()
         expect(compare).to_be_disabled()
         expect(page.get_by_text("Select a candidate or an example.")).to_be_visible()
-        page.get_by_role("link", name="Single-image demo").click()
-        expect(page.get_by_role("heading", name="Forensic Studio")).to_be_visible()
+        expect(page.get_by_role("link", name="Receipt studio")).to_have_attribute(
+            "href", "https://patient-cake-9531.marboo786.workers.dev/")
         assert not errors, errors
         browser.close()
     print("Reference Studio browser checks passed.")

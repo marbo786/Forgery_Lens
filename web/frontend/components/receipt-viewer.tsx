@@ -2,11 +2,11 @@
 
 import { Grid2X2, Minus, Plus, RotateCcw } from 'lucide-react';
 import { useRef, useState } from 'react';
-import specimen from '../../public/specimen.json';
+import specimen from '../../specimens/specimen.json';
 import type { Analysis } from '@/lib/receipt-client';
 
-export function ReceiptViewer({ src, name, result, scanning, showEdit }: {
-  src: string; name: string; result?: Analysis; scanning: boolean; showEdit: boolean;
+export function ReceiptViewer({ src, name, result, showEdit }: {
+  src: string; name: string; result?: Analysis; showEdit: boolean;
 }) {
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -66,7 +66,6 @@ export function ReceiptViewer({ src, name, result, scanning, showEdit }: {
         }}>
         <figure className="sheet receipt-sheet" style={{ transform: 'translate(' + offset.x + 'px,' + offset.y + 'px) scale(' + zoom + ')' }}>
           <img src={src} alt={name} draggable={false} />
-          {scanning && <div className="scan-line" aria-hidden="true" />}
           {result && <svg className="tile-layer" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
             {heat && <g opacity={opacity}>{tiles.map((tile, index) => (
               <rect key={index} x={tile.x * 1000} y={tile.y * 1000} width={tile.width * 1000} height={tile.height * 1000}

@@ -41,7 +41,7 @@ export function ModelLimits({ data }: { data: ResultsData }) {
         <p>Use this course prototype to inspect signs of visual edits. A wrong flag can delay a legitimate payment or draw unnecessary suspicion. Confirm the claim against transaction records before escalating. An inconclusive result calls for standard manual review.</p>
       </details>
       <details><summary>How uploads are handled</summary>
-        <p>The browser keeps previews in this session. Saved-sample mode sends no receipt to an API. Live mode sends the selected image to the configured research service, which scores it in memory. Use only images you’re authorized to share.</p>
+        <p>Nothing is uploaded. Your image stays in this browser tab as a preview and is never sent to a server or scored. The analysis shown for the fictional samples is a saved model output.</p>
       </details>
       <details><summary>Model, data, and credits</summary>
         <p>The frozen detector is based on TorchVision MobileNetV3-Small ImageNet V1 weights. TorchVision code uses BSD 3-Clause. The exact checkpoint’s separate redistribution terms remain unresolved. The receipt study uses AIForge-Doc v2.0.1 data, with CORD, SROIE, and WildReceipt as source corpora.</p>

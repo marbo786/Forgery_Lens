@@ -1,22 +1,25 @@
+"""Regenerate the studio's saved specimen results. Needs the private frozen receipt artifacts."""
+
 import json
 from hashlib import sha256
 from pathlib import Path
 
 import torch
 
-from api.receipt_preview import detector, score_receipt
+from research.receipt.demo import FrozenReceiptDemo, decode_upload
 
 
 def main():
     torch.set_num_threads(2)
     torch.set_num_interop_threads(1)
-    frozen = detector()
+    frozen = FrozenReceiptDemo()
     samples = {}
     root = Path(__file__).resolve().parents[3]
     for name in ("original", "edited", "blurred"):
-        content = (root / "web/public" / f"{name}.png").read_bytes()
-        score_receipt(content, frozen)
-        result = score_receipt(content, frozen)
+        content = (root / "web/specimens" / f"{name}.png").read_bytes()
+        image = decode_upload(content)
+        frozen.analyze(image)  # warm-up, so the recorded time excludes first-call overhead
+        result = frozen.analyze(image)
         result["analysis_id"] = "fixture-" + name
         samples[name] = {"sha256": sha256(content).hexdigest(), "result": result}
     output = root / "web/frontend/data/sample-results.json"

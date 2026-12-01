@@ -30,8 +30,6 @@ export type Unsupported = {
 };
 export type ReceiptResult = Analysis | Unsupported;
 export type Sample = 'original' | 'edited' | 'blurred';
-export type UploadProgress = { phase: 'uploading'; percent: number | null } | { phase: 'processing' };
-export const apiBase = (process.env.NEXT_PUBLIC_FORGERYLENS_API_URL ?? '').replace(/\/+$/, '');
 const maxBytes = 8 * 1024 * 1024;
 const maxPixels = 16_000_000;
 const mediaTypes = new Map([['png', 'image/png'], ['jpeg', 'image/jpeg'], ['jpg', 'image/jpeg'], ['webp', 'image/webp']]);
@@ -101,36 +99,4 @@ export async function replay(sample: Sample, signal: AbortSignal): Promise<Analy
   const result = parseResult(object(entry) ? entry.result : null);
   if (result.outcome !== 'analyzed') throw new Error('No analysis was saved for this specimen.');
   return result;
-}
-
-export function analyze(file: Blob, type: string, signal: AbortSignal, progress: (value: UploadProgress) => void) {
-  return new Promise<ReceiptResult>((resolve, reject) => {
-    const request = new XMLHttpRequest();
-    const stop = () => request.abort();
-    request.open('POST', apiBase + '/api/v1/receipt/analyze');
-    request.timeout = 75_000;
-    request.responseType = 'json';
-    request.setRequestHeader('Content-Type', type);
-    request.upload.onprogress = (event) => progress({
-      phase: 'uploading', percent: event.lengthComputable ? Math.round(100 * event.loaded / event.total) : null,
-    });
-    request.upload.onload = () => progress({ phase: 'processing' });
-    request.onload = () => {
-      try {
-        if ([200, 400, 413, 415].includes(request.status)) return resolve(parseResult(request.response));
-        if (request.status === 429) throw new Error('The detector is busy. Try again shortly.');
-        if (request.status === 503) throw new Error('The detector is unavailable. Retry or switch to saved samples.');
-        if (request.status === 408) throw new Error('The upload was interrupted. Try again.');
-        throw new Error('The detector could not complete this request.');
-      } catch (error) { reject(error); }
-    };
-    request.onerror = () => reject(new Error('The service could not be reached. Check the connection or try saved samples.'));
-    request.ontimeout = () => reject(new Error('The service took too long. Retry or switch to saved samples.'));
-    request.onabort = () => reject(new DOMException('Cancelled', 'AbortError'));
-    request.onloadend = () => signal.removeEventListener('abort', stop);
-    if (signal.aborted) return reject(new DOMException('Cancelled', 'AbortError'));
-    signal.addEventListener('abort', stop, { once: true });
-    progress({ phase: 'uploading', percent: null });
-    request.send(file);
-  });
 }

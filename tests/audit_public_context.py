@@ -9,10 +9,6 @@ REQUIRED = {
     "api/__init__.py", "api/contracts.py", "api/main.py", "api/requirements.txt", "api/signal.py",
     "release/model.npz", "release/summary.json", "release/ablations.json",
     "release/calibration.json", "release/robustness.json",
-    "web/public/index.html", "web/public/studio.js", "web/public/studio.css", "web/public/specimen.json",
-    "web/public/blurred.png", "web/public/edited.png", "web/public/original.png",
-    "web/public/failure-115.png", "web/public/failure-17.png", "web/public/failure-27.png",
-    "web/public/failure-69.png", "web/public/failure-73.png",
 }
 OPTIONAL = {"Dockerfile", ".dockerignore"}
 SIGNATURE = re.compile(r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|"

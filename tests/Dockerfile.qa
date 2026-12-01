@@ -9,7 +9,6 @@ COPY api/ api/
 COPY research/ research/
 COPY tests/ tests/
 COPY pytest.ini ./
-COPY web/reference_studio.html web/
-COPY web/public/reference_studio.css web/public/reference_studio.js web/public/
-COPY web/public/comparison-examples/ web/public/comparison-examples/
+COPY web/reference/ web/reference/
+COPY web/specimens/ web/specimens/
 USER 10001

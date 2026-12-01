@@ -90,3 +90,24 @@ def test_demo_matches_stored_development_scores():
         assert result.decision == "Inconclusive"
         maximum_error = max(maximum_error, abs(result.logit - expected_logit))
     print(f"Development parity: {len(examples)} receipts, max absolute logit difference {maximum_error:.9g}")
+
+
+def test_analyze_payload_matches_the_studio_contract():
+    from research.receipt.model import Detector
+
+    torch.manual_seed(0)
+    demo = FrozenReceiptDemo.__new__(FrozenReceiptDemo)
+    demo.model = Detector("residual").eval()
+    demo.batch_size, demo.slope, demo.intercept, demo.review_cutoff = 8, 1., 0., 1e9
+    demo.checkpoint_sha256 = "fixture"
+    result = demo.analyze(Image.new("RGB", (250, 130), "white"))
+    assert result["outcome"] == "analyzed" and result["policy_version"] == "receipt-preview-v1"
+    assert result["decision"] in {"prioritize_review", "normal_queue", "inconclusive"}
+    assert 0 <= result["calibrated_probability"] <= 1 and result["confidence"] >= .5
+    assert (result["image_width"], result["image_height"]) == (250, 130)
+    assert len(result["tiles"]) > 1
+    for box in (result["top_tile"], *result["tiles"]):
+        assert 0 <= box["x"] and 0 <= box["y"] and box["width"] > 0 and box["height"] > 0
+        assert box["x"] + box["width"] <= 1.000001 and box["y"] + box["height"] <= 1.000001
+    best = max(result["tiles"], key=lambda tile: tile["logit"])
+    assert {key: best[key] for key in ("x", "y", "width", "height")} == result["top_tile"]

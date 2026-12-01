@@ -14,6 +14,14 @@ Audit date: 1 December 2026, against `main` at `8024d9a`.
 | Frontend `next build` | Passes, but fails when `NODE_OPTIONS` holds flags that worker threads reject (caused by `experimental.workerThreads`) |
 | Markdown relative links | 1 broken: README hero image `docs/figures/studio-hero.png` does not exist |
 
+## Progress
+
+| Item | Status |
+| --- | --- |
+| Phase 1 (1.1–1.8) | **Done.** For 1.2 the endpoint was removed, not tested (see 3.1); its payload moved to `FrozenReceiptDemo.analyze()`, which now has a contract test. |
+| 3.1 Live mode | **Done: removed.** Live mode is gone from the studio, and `/api/v1/receipt/analyze` and `api/receipt_preview.py` are deleted. This also retires 2.2 and the API half of 2.3. |
+| 3.2 Old UIs | **Done: retired.** `web/public` and `archive/next-shell` are deleted, and FastAPI serves only the API. Specimens moved to `web/specimens/`, and the local-only reference studio to `web/reference/`. |
+
 Severity: **H** = broken or misleading now, **M** = real weakness, **L** = cleanup.
 Tag **[WS]** = needs the original workspace (`data/`, `artifacts/`, checkpoints).
 

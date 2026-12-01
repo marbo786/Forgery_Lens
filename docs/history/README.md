@@ -13,4 +13,4 @@ These files preserve the earlier experiments and interface work. The current sin
 | G | [Deployment and interface audit](DEPLOYMENT_GUIDE.md) and [comparison contract](REFERENCE_COMPARISON_CONTRACT.md) |
 | H | [Container release checklist](PHASE_H_RELEASE.md) |
 
-[Experiment summary](EXPERIMENT_SUMMARY.md) · [Historical research report](FINAL_RESEARCH_REPORT.md) · [Synthetic-study handoff](RESEARCH_HANDOFF.md)
+[Original implementation plan](IMPLEMENTATION_PLAN.md) · [Experiment summary](EXPERIMENT_SUMMARY.md) · [Historical research report](FINAL_RESEARCH_REPORT.md) · [Synthetic-study handoff](RESEARCH_HANDOFF.md)

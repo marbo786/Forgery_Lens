@@ -1,7 +1,6 @@
 from hashlib import sha256
 from io import BytesIO
 import json
-from pathlib import Path
 
 import numpy as np
 from PIL import Image
@@ -139,7 +138,7 @@ async def test_research_routes_opt_in_and_suppress_unreliable_previews(asgi_clie
 
     assert "/api/v1/compare" not in {route.path for route in main.app.routes}
     app = FastAPI()
-    install(app, Path(__file__).resolve().parents[1] / "web" / "reference_studio.html")
+    install(app)
     blank = encoded(np.full((320, 256, 3), 210, dtype=np.uint8))
     original = encoded(texture())
     async with asgi_client(app) as client:

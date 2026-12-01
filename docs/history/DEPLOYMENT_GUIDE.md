@@ -1,5 +1,7 @@
 # ForgeryLens deployment guide
 
+> Historical record. Since December 2026 the FastAPI service serves only the API: the single-image pages (`/studio/single`, `/research`) and `web/public` are retired, and the specimens live in `web/specimens/`. The reference studio steps below still apply. The current guide is [DEPLOYMENT.md](../DEPLOYMENT.md).
+
 ## Release profiles
 
 | Profile | Entry point | Evidence and deployment status |
@@ -42,7 +44,7 @@ The pair API streams multipart data into memory. It allows two named files, 8 Mi
 ```sh
 docker build -t forgerylens .
 docker run --rm -p 127.0.0.1:8000:8000 forgerylens
-python tests/smoke.py http://127.0.0.1:8000 --image web/public/edited.png
+python tests/smoke.py http://127.0.0.1:8000 --image web/specimens/edited.png
 ```
 
 The production build context is allowlisted. Render remains configured for the `main` branch. The branch under review uses `/api/v1/ready` for readiness. It returns HTTP 503 if the historical model failed to load. The liveness and model-contract routes keep their existing semantics. Render's free tier has constrained memory, idle spin-downs, and usage limits. Treat it as a historical demo host. No Phase G deployment was performed. [Render free services](https://render.com/docs/free) · [Render pricing](https://render.com/pricing) · [Render health checks](https://render.com/docs/health-checks)

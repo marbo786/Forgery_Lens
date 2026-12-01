@@ -1,12 +1,14 @@
 from io import BytesIO
+from pathlib import Path
 
 import anyio
 import httpx
 from PIL import Image
 import pytest
 
-from api import main
+from api import __version__, main
 
+SPECIMENS = Path(__file__).resolve().parents[1] / "web" / "specimens"
 
 pytestmark = pytest.mark.anyio
 
@@ -56,21 +58,19 @@ async def test_missing_model_is_explicit(client):
     assert (await client.get("/api/v1/experiments/summary")).json()["status"] == "pending"
 
 
-async def test_routes_and_assets(client):
-    for route in ("/", "/studio", "/research", "/methodology", "/about", "/privacy"):
-        assert "ForgeryLens" in (await client.get(route)).text
-    assert (await client.get("/assets/original.png")).content.startswith(b"\x89PNG")
-    assert (await client.get("/studio/single")).status_code == 200
-    assert (await client.get("/missing")).status_code == 404
+async def test_service_index_points_to_the_static_studio(client):
+    index = (await client.get("/")).json()
+    assert index["service"] == "ForgeryLens API" and index["version"] == __version__
+    assert index["studio"].startswith("https://")
 
 
-async def test_unknown_pages_render_the_site_shell_for_browsers_only(client):
-    page = await client.get("/missing", headers={"Accept": "text/html"})
-    assert page.status_code == 404 and "ForgeryLens" in page.text and "<main" in page.text
-    for path in ("/missing", "/api/v1/missing", "/assets/missing.png"):
-        headers = {} if path == "/missing" else {"Accept": "text/html"}
-        response = await client.get(path, headers=headers)
-        assert response.status_code == 404 and response.json() == {"detail": "Not Found"}
+async def test_api_serves_no_site_pages_or_assets(client):
+    for path in ("/studio", "/studio/single", "/research", "/methodology", "/assets/original.png",
+                 "/assets/reference_studio.js", "/missing"):
+        response = await client.get(path, headers={"Accept": "text/html"})
+        assert response.status_code == 404 and response.json() == {"detail": "Not Found"}, path
+    assert (await client.post("/api/v1/receipt/analyze", content=png(),
+                              headers={"Content-Type": "image/png"})).status_code == 404
 
 
 async def test_transport_accepts_validated_prediction(client):
@@ -183,7 +183,7 @@ async def test_bundled_inference_through_api(monkeypatch, asgi_client):
     async with asgi_client(main.app) as client:
         assert (await client.get("/api/v1/health")).json()["model_ready"]
         assert (await client.get("/api/v1/experiments/summary")).json()["status"] == "available"
-        result = await sample(client, (main.PUBLIC / "edited.png").read_bytes())
+        result = await sample(client, (SPECIMENS / "edited.png").read_bytes())
         assert result.status_code == 200, result.text
         assert result.json()["heatmap"] is not None
         assert result.json()["calibrated_probability"] is not None

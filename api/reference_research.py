@@ -4,11 +4,13 @@ import asyncio
 from base64 import b64encode
 from io import BytesIO
 from math import isfinite
+from pathlib import Path
 from time import perf_counter
 
 import numpy as np
 from fastapi import HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from starlette.concurrency import run_in_threadpool
 
@@ -16,6 +18,8 @@ from research.reference_verification import MAX_BYTES, POLICY, PRIMARY, compare,
 
 from .comparison_upload import comparison_files
 
+REFERENCE = Path(__file__).resolve().parents[1] / "web" / "reference"
+STUDIO_PAGE = REFERENCE / "reference_studio.html"
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 NO_CACHE = {"Cache-Control": "no-store"}
 
@@ -81,15 +85,24 @@ def comparison_payload(reference, candidate):
     return response
 
 
-def install(app, studio_page):
+class LocalStaticFiles(StaticFiles):
+    async def __call__(self, scope, receive, send):
+        if not local_research(Request(scope)):
+            raise HTTPException(404)
+        await super().__call__(scope, receive, send)
+
+
+def install(app):
     verify_freeze()
     busy = asyncio.Lock()
+    app.mount("/assets", LocalStaticFiles(directory=REFERENCE), name="assets")
 
+    @app.get("/studio", include_in_schema=False)
     @app.get("/studio/compare", include_in_schema=False)
     def comparison_studio(request: Request):
         if not local_research(request):
             raise HTTPException(404)
-        return studio_response(studio_page)
+        return studio_response(STUDIO_PAGE)
 
     @app.post("/api/v1/compare", include_in_schema=False)
     async def comparison(request: Request):

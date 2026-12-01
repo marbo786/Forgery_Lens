@@ -14,7 +14,7 @@
 .demo-desk .scan-stage { min-height:25rem; }
 .demo-inspector .decision { display:inline-flex;align-items:center;gap:.45rem; }
 .finding-source { font-size:.8rem; }
-.demo-desk .icon-button,.demo-desk .text-button,.demo-tools button { min-width:44px;min-height:44px; }
+.demo-desk .icon-button,.demo-desk .text-button { min-width:44px;min-height:44px; }
 .demo-desk .overlay-controls i { background:var(--lime);border:2px solid #292925; }
 @media(min-width:48rem){.demo-desk {grid-template-columns:minmax(0,1.65fr) minmax(18rem,1fr);} }
 @media(max-width:47.999rem){.studio-heading{align-items:flex-start}.demo-desk{grid-template-columns:1fr}.demo-desk .dropzone,.demo-desk .scan-stage{min-height:18rem}.studio-heading h2{font-size:clamp(3rem,12vw,5rem)}}

@@ -1,6 +1,6 @@
-# ForgeryLens frontend API contract
+# ForgeryLens API contract
 
-The approved adapter is available when `FORGERYLENS_FROZEN_RECEIPT=1` is set on the local API. The frontend defaults to saved-sample mode when its API URL is unset.
+The FastAPI service (`api/main.py`) serves only the API. The receipt studio is a separate static site that replays saved results and never calls this service. `GET /` returns the service name, version, and links to `/docs` and the studio.
 
 ## Current interfaces
 
@@ -12,11 +12,13 @@ The historical analyzer returns HTTP 429 with `Retry-After` when the client's re
 
 `POST /api/v1/compare` takes multipart `reference` and `candidate` images in opt-in loopback research mode. It returns an SSIM decision, reason, score, threshold, policy version, alignment, and timing, with previews and raster metadata when alignment is supported.
 
-`research/receipt/demo.py` runs the frozen `receipt-preview-v1` policy in Streamlit. The HTTP adapter uses the same frozen checkpoint, tile scorer, pooling, calibration, and routing policy. It also exposes the native tile bounds and raw logits for the overlay.
+In the same loopback research mode, `GET /studio` (and `/studio/compare`) serves the reference comparison page and `/assets/` serves its files from `web/reference/`. Requests from other hosts get 404, and the public profile serves neither.
 
-## Frozen receipt endpoint
+`research/receipt/demo.py` runs the frozen `receipt-preview-v1` policy locally in Streamlit. There is no HTTP endpoint for the frozen receipt detector.
 
-`POST /api/v1/receipt/analyze` accepts raw bytes with `image/jpeg`, `image/png`, or `image/webp`. Use the existing receipt limits of 8 MiB and 16 megapixels, with EXIF orientation applied and one frame per file. Return JSON with `Cache-Control: no-store`. The UI can show upload progress from bytes sent when available, then switch to indeterminate processing while waiting for a response.
+## Saved receipt result format
+
+The studio replays `web/frontend/data/sample-results.json`, which `web/frontend/scripts/export-specimens.py` generates from the fictional specimens in `web/specimens/` with `FrozenReceiptDemo.analyze()`. Each specimen entry holds the image `sha256` and a `result` of this shape, validated in the browser by `web/frontend/lib/receipt-client.ts`:
 
 ```ts
 type Bounds = { x: number; y: number; width: number; height: number };
@@ -45,8 +47,7 @@ type ReceiptResult =
     };
 ```
 
-- Use the saved checkpoint and frozen policy outputs as the source of the calibrated probability, confidence (`max(p, 1 - p)`), decision, and advice. An analyzed receipt can be inconclusive and still contain evidence. Unsupported input describes file validation. Open-set document rejection remains unvalidated.
-- Bounds use fractions of the EXIF-oriented image, with the origin at top left. Use the actual inference tile geometry, including edge tiles and overlaps. A tile logit is an uncalibrated model score. The client can shade real tile scores for the overlay and show exact tile bounds for the grid. With `tiles: null`, show only the available top-tile highlight.
-- Measure `inference_ms` from decode start through completed scoring and policy evaluation, excluding upload, queueing, serialization, and cold startup. Label measured browser wait separately if displayed. Return typed unsupported-input responses with HTTP 400, 413, or 415 as appropriate. Treat 429 and 503 as retryable service states and 5xx as service failures.
-- A static host calls `NEXT_PUBLIC_FORGERYLENS_API_URL` directly and needs its own origin in `FORGERYLENS_ORIGINS`. The local adapter requires the frozen checkpoint, calibration table and freeze file described in [the demo guide](DEMO_GUIDE.md#frozen-receipt-detector). Start the API with `python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --no-access-log`. A public live endpoint would need separate authorization for the frozen weights and hosting.
-- Saved-sample mode uses `web/frontend/data/sample-results.json`, generated from the bundled fictional receipts by `web/frontend/scripts/export-specimens.py`. The included times are recorded local inference times. Arbitrary uploads in this mode stay in the browser and show a preview only.
+- The calibrated probability, confidence (`max(p, 1 - p)`), decision and advice come from the saved checkpoint and frozen policy. An analyzed receipt can be inconclusive and still contain evidence. `unsupported_input` is produced in the browser when a local preview fails file validation. Open-set document rejection remains unvalidated.
+- Bounds are fractions of the EXIF-oriented image, with the origin at top left, using the actual inference tile geometry including edge tiles and overlaps. A tile logit is an uncalibrated model score that the studio shades for the overlay.
+- `inference_ms` is the recorded local scoring time after decoding, excluding first-call warm-up.
+- A user's own image in the studio is only previewed in the browser. It is never uploaded or scored.

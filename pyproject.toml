@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "forgerylens"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Single-image receipt edit research and a historical reference studio"
 requires-python = ">=3.10"
 dependencies = [
@@ -35,6 +35,9 @@ dev = [
 
 [tool.setuptools.packages.find]
 include = ["api", "research", "research.*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "api.__version__"}
 
 [tool.setuptools.package-data]
 research = ["phase_f_policy.json"]

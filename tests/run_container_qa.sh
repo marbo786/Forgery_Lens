@@ -34,18 +34,16 @@ docker run --rm --entrypoint python forgerylens:release-qa -c \
   "from importlib.util import find_spec; assert not any(find_spec(name) for name in ('torch', 'cv2', 'python_multipart', 'research'))"
 docker run -d --name "$public_name" -p 127.0.0.1:8780:8000 forgerylens:release-qa
 wait_ready http://127.0.0.1:8780
-python tests/smoke.py http://127.0.0.1:8780 --image web/public/edited.png --public-profile
-python tests/browser_smoke.py http://127.0.0.1:8780 "${browser[@]}"
+python tests/smoke.py http://127.0.0.1:8780 --image web/specimens/edited.png --public-profile
 
 # The QA-only overlay uses tracked research/test files and is never published.
 mkdir "$temp/research"
-git archive HEAD api research tests pytest.ini web/reference_studio.html web/public/reference_studio.css \
-  web/public/reference_studio.js web/public/comparison-examples | tar -xf - -C "$temp/research"
+git archive HEAD api research tests pytest.ini web/reference web/specimens | tar -xf - -C "$temp/research"
 docker build --file tests/Dockerfile.qa --tag forgerylens:research-qa "$temp/research"
 docker run --rm --entrypoint python forgerylens:research-qa -m pytest -q -p no:cacheprovider
 docker run -d --name "$research_name" --network host -e FORGERYLENS_REFERENCE_RESEARCH=1 \
   --entrypoint python forgerylens:research-qa -m uvicorn api.main:app \
   --host 127.0.0.1 --port 8781 --no-proxy-headers --no-access-log
 wait_ready http://127.0.0.1:8781
-python tests/smoke.py http://127.0.0.1:8781 --image web/public/edited.png
+python tests/smoke.py http://127.0.0.1:8781 --image web/specimens/edited.png
 python tests/browser_compare.py http://127.0.0.1:8781 "${browser[@]}"

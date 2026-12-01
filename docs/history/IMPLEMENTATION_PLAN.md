@@ -1,5 +1,7 @@
 # ForgeryLens implementation plan
 
+> Historical record of the original build plan. The current improvement plan is [AUDIT_AND_FIX_PLAN.md](../AUDIT_AND_FIX_PLAN.md).
+
 The workspace started empty. Node 24 and Python 3.10 were available. The course brief permits AI assistance for boilerplate with disclosure. The team owns model code, research decisions, experiments, interpretation and submission writing.
 
 | Stage | Engineering work | Completion dependency |

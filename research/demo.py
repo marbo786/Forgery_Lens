@@ -63,6 +63,6 @@ def render(release, public):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("release", type=Path)
-    parser.add_argument("public", type=Path)
+    parser.add_argument("public", type=Path, help="specimen folder, normally web/specimens")
     args = parser.parse_args()
     render(args.release, args.public)

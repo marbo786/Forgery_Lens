@@ -4,14 +4,13 @@ The Receipt Studio is a static Next.js export for Cloudflare Workers. The earlie
 
 ## Update the existing Cloudflare Worker
 
-Build the saved-sample release from the repository root. The build copies the checked-in result JSON and requires neither the private research artifacts nor a live inference service.
+Build from the repository root. The build copies the checked-in result JSON and needs neither the private research artifacts nor an inference service. The studio has no live mode.
 
 Bash
 
 ```bash
 npm --prefix web/frontend ci
 export NEXT_TELEMETRY_DISABLED='1'
-unset NEXT_PUBLIC_FORGERYLENS_API_URL
 npm --prefix web/frontend run build
 npx wrangler login
 npx wrangler deploy --config web/frontend/wrangler.jsonc
@@ -22,7 +21,6 @@ PowerShell
 ```powershell
 npm --prefix web/frontend ci
 $env:NEXT_TELEMETRY_DISABLED = '1'
-Remove-Item Env:NEXT_PUBLIC_FORGERYLENS_API_URL -ErrorAction SilentlyContinue
 npm --prefix web/frontend run build
 npx wrangler login
 npx wrangler deploy --config web/frontend/wrangler.jsonc
@@ -40,35 +38,11 @@ python -c "import shutil; shutil.make_archive('ForgeryLens-Cloudflare-Static-Upl
 
 The dashboard's **Create an app** flow creates a new Worker. For an update that retains the existing URL, use the Wrangler workflow above.
 
-## Optional live API
+## Historical model API
 
-Set `NEXT_PUBLIC_FORGERYLENS_API_URL` to a separately authorized HTTPS API origin before building. The API must allow the deployed frontend origin in `FORGERYLENS_ORIGINS`. The saved specimens remain available during service outages. The default static build previews custom uploads locally. [Frontend API contract](API_CONTRACT.md)
+Build from the project root with `docker build -t forgerylens .` and run with `docker run --rm -p 8000:8000 forgerylens`. The container serves only the API, with the aggregate experiment artifacts and the historical NumPy model. It has no web pages. The Render Blueprint targets a Docker web service and checks `/api/v1/ready`. Use an authorized Render account, import the repository, and verify that the image starts and loads a model.
 
-For local scoring, activate the [frozen receipt environment](DEMO_GUIDE.md#frozen-receipt-detector) and start the opt-in adapter. Run the studio in another shell with `NEXT_PUBLIC_FORGERYLENS_API_URL` set to `http://127.0.0.1:8000`.
-
-Bash
-
-```bash
-python -m pip install fastapi==0.135.1 uvicorn==0.41.0
-export FORGERYLENS_FROZEN_RECEIPT='1'
-export FORGERYLENS_ORIGINS='http://localhost:3000'
-python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --no-access-log
-```
-
-PowerShell
-
-```powershell
-python -m pip install fastapi==0.135.1 uvicorn==0.41.0
-$env:FORGERYLENS_FROZEN_RECEIPT = '1'
-$env:FORGERYLENS_ORIGINS = 'http://localhost:3000'
-python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --no-access-log
-```
-
-## Historical single service
-
-Build from the project root with `docker build -t forgerylens .` and run with `docker run --rm -p 8000:8000 forgerylens`. The container bundles the historical frontend, aggregate experiment artifacts, and NumPy model. The Render Blueprint targets a Docker web service and checks `/api/v1/ready`. Use an authorized Render account, import the repository, and verify that the image starts and loads a model.
-
-Run `python tests/smoke.py https://your-host --image web/public/edited.png`. This requires a real model response, plus the frontend routes, asset and readiness checks. The bundled model produces research scores for the demo specimens and returns inconclusive for unfamiliar documents.
+Run `python tests/smoke.py https://your-host --image web/specimens/edited.png`. This requires a real model response and checks the service index and readiness. The bundled model produces research scores for the demo specimens and returns inconclusive for unfamiliar documents.
 
 A free Render service can sleep during inactivity. Check resume time and steady-state behavior before a live demo. Test provider request limits with representative images.
 

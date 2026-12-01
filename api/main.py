@@ -12,20 +12,16 @@ from uuid import uuid4
 
 import anyio
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.exception_handlers import http_exception_handler
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
-from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.requests import ClientDisconnect
 
+from . import __version__
 from .contracts import Analysis, Prediction
 from .signal import create_predictor
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC = ROOT / "web" / "public"
 RELEASE = ROOT / "release"
 MAX_BYTES = 8 * 1024 * 1024
 MAX_PIXELS = 16_000_000
@@ -37,6 +33,7 @@ MAX_RATE_CLIENTS = 2048
 MAX_QUEUED_REQUESTS = 2
 QUEUE_WAIT_SECONDS = 5
 UPLOAD_TIMEOUT_SECONDS = 20
+STUDIO_URL = "https://patient-cake-9531.marboo786.workers.dev/"
 DEFAULT_ADAPTER = "api.signal:create_predictor"
 ADAPTER_FACTORIES = {DEFAULT_ADAPTER: create_predictor}
 log = logging.getLogger(__name__)
@@ -118,19 +115,14 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="ForgeryLens", version="1.0", lifespan=lifespan)
+app = FastAPI(title="ForgeryLens", version=__version__, lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[item.strip() for item in os.getenv("FORGERYLENS_ORIGINS", "").split(",") if item.strip()],
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
-app.mount("/assets", StaticFiles(directory=PUBLIC), name="assets")
 
-if os.getenv("FORGERYLENS_FROZEN_RECEIPT") == "1":
-    from .receipt_preview import router as receipt_router
-
-    app.include_router(receipt_router)
 
 def decode_document(content: bytes) -> Image.Image:
     try:
@@ -234,37 +226,15 @@ def experiments(section: str):
     return {"status": "pending", "artifact": None}
 
 
-@app.exception_handler(StarletteHTTPException)
-async def page_not_found(request: Request, error: StarletteHTTPException):
-    """Browsers get the site shell, which renders a not-found page; API clients keep JSON."""
-    if (error.status_code == 404 and request.method == "GET"
-            and "text/html" in request.headers.get("accept", "")
-            and not request.url.path.startswith(("/api/", "/assets/"))):
-        return FileResponse(PUBLIC / "index.html", status_code=404)
-    return await http_exception_handler(request, error)
-
-
 @app.get("/", include_in_schema=False)
-@app.get("/studio/single", include_in_schema=False)
-@app.get("/research", include_in_schema=False)
-@app.get("/methodology", include_in_schema=False)
-@app.get("/about", include_in_schema=False)
-@app.get("/privacy", include_in_schema=False)
-def frontend():
-    return FileResponse(PUBLIC / "index.html")
+def index():
+    """The public studio is a separate static site; this service only serves the API."""
+    return {"service": "ForgeryLens API", "version": __version__, "docs": "/docs", "studio": STUDIO_URL}
 
 
 REFERENCE_RESEARCH = os.getenv("FORGERYLENS_REFERENCE_RESEARCH") == "1"
-REFERENCE_STUDIO = ROOT / "web" / "reference_studio.html"
 
 if REFERENCE_RESEARCH:
-    from .reference_research import install, local_research, studio_response
+    from .reference_research import install
 
-    install(app, REFERENCE_STUDIO)
-
-
-@app.get("/studio", include_in_schema=False)
-def studio(request: Request):
-    if REFERENCE_RESEARCH and local_research(request):
-        return studio_response(REFERENCE_STUDIO)
-    return frontend()
+    install(app)

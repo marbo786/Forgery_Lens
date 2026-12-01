@@ -16,14 +16,14 @@ from api import reference_research
 
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLES = ROOT / "web" / "public" / "comparison-examples"
+EXAMPLES = ROOT / "web" / "reference" / "comparison-examples"
 pytestmark = pytest.mark.anyio
 
 
 @pytest.fixture
 def comparison_app():
     app = FastAPI()
-    reference_research.install(app, ROOT / "web" / "reference_studio.html")
+    reference_research.install(app)
     return app
 
 
@@ -51,6 +51,18 @@ async def test_research_endpoint_scope_and_invalid_media(client, asgi_client, co
     assert response.status_code == 415
     assert response.headers["cache-control"] == "no-store"
     assert (await compare(client, files=upload(candidate=b""))).status_code == 400
+
+
+async def test_studio_and_assets_are_local_only(client, asgi_client, comparison_app):
+    for path in ("/studio", "/studio/compare"):
+        page = await client.get(path)
+        assert page.status_code == 200 and "Reference comparison" in page.text
+        assert page.headers["cache-control"] == "no-store"
+    assert (await client.get("/assets/reference_studio.js")).status_code == 200
+    assert (await client.get("/assets/comparison-examples/north-quay.png")).content.startswith(b"\x89PNG")
+    async with asgi_client(comparison_app, peer=("192.0.2.1", 40001)) as remote:
+        for path in ("/studio", "/studio/compare", "/assets/reference_studio.js"):
+            assert (await remote.get(path)).status_code == 404, path
 
 
 async def test_multipart_duplicate_truncated_oversized_and_recovery(client, monkeypatch):

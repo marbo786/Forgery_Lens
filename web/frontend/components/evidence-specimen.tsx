@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { CircleHelp, ArrowDownRight } from 'lucide-react';
 import { decisionLabels, percent, type Analysis } from '@/lib/receipt-client';
-import specimen from '../../public/specimen.json';
+import specimen from '../../specimens/specimen.json';
 import paper from '@/data/hero-receipt.json';
 
 export type SavedEvidence = Pick<Analysis, 'decision' | 'calibrated_probability' | 'confidence' | 'top_tile' | 'tiles'>;

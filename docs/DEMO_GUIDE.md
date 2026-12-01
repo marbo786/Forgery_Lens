@@ -4,7 +4,7 @@
 
 Open the [Worker URL](https://patient-cake-9531.marboo786.workers.dev/) or follow the [local run instructions](../README.md#try-the-demo). Compare the original and edited specimen in the hero, then replay a saved specimen in the studio. Use zoom, the tile grid, and the overlay opacity to inspect the model's highest-scoring patch. The interactive charts show published aggregates. The threshold explorer uses development results.
 
-The default export replays recorded results for the bundled fictional specimens. A custom image can be previewed locally. Live scoring requires a separately configured API. [Deployment and API setup](DEPLOYMENT.md)
+The studio replays recorded results for the bundled fictional specimens. A custom image is previewed in the browser only and is never uploaded or scored. To score your own images, use the local Streamlit demo below. [Deployment](DEPLOYMENT.md)
 
 The build copies `results.json` and `sample-results.json` from [the frontend data directory](../web/frontend/data). The first file records its source paths and digests, including development reliability and risk-coverage results, Pareto and stress summaries, and the frozen historical cohort aggregates. The second file records the bundled specimen hashes and the model results replayed by the browser. The [export scripts](../web/frontend/scripts) require the local research artifacts. Regular frontend builds use the checked-in JSON.
 
@@ -21,18 +21,11 @@ Open [ForgeryLens Receipt Review](http://127.0.0.1:8501). Select a receipt and c
 
 Startup reads `fit.json`, `model.pt`, and `calibration.csv` from the private run at `artifacts/receipt-study-v1/residual-42/` and the lock at `artifacts/receipt-retrospective-v1/freeze.json`. The application checks the lock and artifact hashes locally before scoring. The development parity test uses the local authorized AIForge assets and is skipped if those assets are absent. [Fit metadata](../results/receipt-study-v1/residual-42/fit.json) · [Freeze](../results/receipt-retrospective-v1/freeze.json) · [Verification](../results/receipt-demo-v1/verification.json)
 
-## Historical web demonstrations
+## Reference comparison studio (local research mode)
 
-Use the [local research setup](history/DEPLOYMENT_GUIDE.md#local-research-demonstration). Open `/studio` for reference comparison. Use **Single-image demo** for the historical synthetic model.
+Use the [local research setup](history/DEPLOYMENT_GUIDE.md#local-research-demonstration) with `FORGERYLENS_REFERENCE_RESEARCH=1`, then open `http://127.0.0.1:8000/studio`. The page and its files are only served to loopback clients.
 
-For the historical single-image demo by itself, start from a fresh shell with the research flag unset. Run from the repository root in Bash or PowerShell.
-
-```sh
-python -m pip install -r api/requirements.txt
-python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --no-access-log
-```
-
-Choose **Original specimen** or **Edited specimen** and select **Analyze**. The low-quality specimen illustrates abstention. The curated pair comes from a fictional population outside the test metrics.
+The historical synthetic single-image model has no web page any more. It remains available through `POST /api/v1/analyze`, which scores only its allowlisted fictional specimens in `web/specimens/`.
 
 ## Walkthrough
 

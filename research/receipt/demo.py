@@ -5,12 +5,14 @@ from io import BytesIO
 import json
 from math import exp, isfinite
 from pathlib import Path
+from time import perf_counter
+from uuid import uuid4
 
 from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
 import torch
 
 from research.manifest import file_sha256
-from research.receipt.model import load_detector, predict
+from research.receipt.model import inference_tiles, load_detector, pooled_logit, predict, tile_logits
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,6 +21,7 @@ LOCK_PATH = Path("artifacts/receipt-retrospective-v1/freeze.json")
 LOCK_SHA256 = "d65421f5457ad6ecb91747b1ed6cd2fb4a86ea0c40a023124290a8239d6688e0"
 POLICY_VERSION = "receipt-preview-v1"
 CONFIDENCE_CUTOFF = .55
+DECISION_IDS = {"Prioritize review": "prioritize_review", "Normal queue": "normal_queue", "Inconclusive": "inconclusive"}
 MAX_BYTES = 8 * 1024 * 1024
 MAX_PIXELS = 16_000_000
 FORMATS = ("PNG", "JPEG", "WEBP")
@@ -89,6 +92,33 @@ class FrozenReceiptDemo:
         confidence = max(probability, 1 - probability)
         decision, advice = route_receipt(logit, probability, self.review_cutoff)
         return ReceiptResult(logit, probability, confidence, decision, advice, tile)
+
+    def analyze(self, image):
+        """Score every tile and return the saved-sample payload the receipt studio replays."""
+        started = perf_counter()
+        width, height = image.size
+        boxes, tensors = inference_tiles(image, self.model.mode)
+        scores = tile_logits(self.model, tensors, self.batch_size)
+        values = scores.tolist()
+        logit = pooled_logit(scores)
+        if not isfinite(logit) or not all(map(isfinite, values)):
+            raise ValueError("Nonfinite receipt score")
+        scaled = max(-60., min(60., self.slope * logit + self.intercept))
+        probability = 1 / (1 + exp(-scaled))
+        decision, advice = route_receipt(logit, probability, self.review_cutoff)
+
+        def bounds(box):
+            x0, y0, x1, y1 = box
+            return {"x": x0 / width, "y": y0 / height,
+                    "width": (min(x1, width) - x0) / width, "height": (min(y1, height) - y0) / height}
+
+        return {"outcome": "analyzed", "analysis_id": str(uuid4()), "model_version": self.checkpoint_sha256,
+                "policy_version": POLICY_VERSION, "decision": DECISION_IDS[decision],
+                "calibrated_probability": probability, "confidence": max(probability, 1 - probability),
+                "advice": advice, "image_width": width, "image_height": height,
+                "top_tile": bounds(boxes[int(scores.argmax())]),
+                "tiles": [{**bounds(box), "logit": value} for box, value in zip(boxes, values, strict=True)],
+                "inference_ms": round((perf_counter() - started) * 1000, 2)}
 
 
 def main():

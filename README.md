@@ -101,8 +101,8 @@ Confidence is `max(p, 1 − p)` and must reach 0.55. At that gate, coverage is *
 
 | Path | Model | Used by |
 | --- | --- | --- |
-| Receipt study | Residual MobileNetV3-Small (PyTorch) | Saved studio samples, local Streamlit demo, opt-in `/api/v1/receipt/analyze` |
-| Historical release | Small NumPy model trained on synthetic receipts | `/api/v1/analyze`, Docker image |
+| Receipt study | Residual MobileNetV3-Small (PyTorch) | Saved studio samples, local Streamlit demo |
+| Historical release | Small NumPy model trained on synthetic receipts | `/api/v1/analyze`, Docker image (API only) |
 
 The historical model only scores an allowlist of fictional specimens and returns `inconclusive` for other uploads. MobileNetV3 weights are not included in this repository.
 
@@ -124,10 +124,11 @@ A fresh, source-disjoint shift evaluation is [still pending](docs/FRESH_SHIFT_EV
 Requires Node.js 20.9 or newer. From the repository root:
 
 ```sh
+npm --prefix web/frontend run setup
 npm --prefix web/frontend run demo
 ```
 
-Open [localhost:3000](http://localhost:3000). The studio replays saved outputs for fictional receipts, with zoom, tile grid and overlay opacity controls. In this default mode, your own images are previewed in the browser and are not analyzed.
+Open [localhost:3000](http://localhost:3000). The studio replays saved outputs for fictional receipts, with zoom, tile grid and overlay opacity controls. Your own images are previewed in the browser only; they are never uploaded or analyzed.
 
 ### Run the API (historical model)
 
@@ -143,7 +144,7 @@ docker build -t forgerylens .
 docker run --rm -p 8000:8000 forgerylens
 ```
 
-Live MobileNetV3 scoring needs private local artifacts. See the [demo guide](docs/DEMO_GUIDE.md#frozen-receipt-detector).
+The API serves no web pages. To score your own receipts with the MobileNetV3 detector, use the local Streamlit demo, which needs private artifacts. See the [demo guide](docs/DEMO_GUIDE.md#frozen-receipt-detector).
 
 ## 🔌 API
 
@@ -153,7 +154,6 @@ Live MobileNetV3 scoring needs private local artifacts. See the [demo guide](doc
 | `GET` | `/api/v1/ready` | Returns 503 if the model is unavailable |
 | `GET` | `/api/v1/model-info` | Version, scope and input limits |
 | `POST` | `/api/v1/analyze` | Historical model, raw image bytes |
-| `POST` | `/api/v1/receipt/analyze` | Frozen receipt detector, needs `FORGERYLENS_FROZEN_RECEIPT=1` |
 | `GET` | `/api/v1/experiments/{section}` | `summary`, `calibration`, `robustness` or `ablations` |
 
 Uploads are capped at 8 MiB and 16 megapixels, single frame. `/api/v1/analyze` also has per-client rate limiting and a bounded queue. Full details are in the [API contract](docs/API_CONTRACT.md).
@@ -165,10 +165,10 @@ Uploads are capped at 8 MiB and 16 megapixels, single frame. `/api/v1/analyze` a
 | Install dependencies | `make setup` | `python scripts/setup.py` |
 | Run tests | `make test` | `python -m pytest` |
 | Lint | `make lint` | `python -m ruff check api research scripts tests web/frontend/scripts` |
-| Start studio | `make demo` | `npm --prefix web/frontend run demo` |
+| Start studio | `make demo` (installs on first run) | `npm --prefix web/frontend run setup`, then `npm --prefix web/frontend run demo` |
 | Reproduction inputs | `make reproduce` | `python scripts/reproduce.py` |
 
-Tests that need private datasets or checkpoints are skipped when those are absent. CI runs lint, CPU tests and container checks on pushes and pull requests to `main`. To retrain, follow the [reproduction guide](docs/SINGLE_IMAGE_REPRODUCTION.md). To publish the studio, see [deployment](docs/DEPLOYMENT.md).
+Tests that need private datasets or checkpoints are skipped when those are absent. CI runs lint, CPU tests, a studio build with browser checks, and container checks on pushes and pull requests to `main`. To retrain, follow the [reproduction guide](docs/SINGLE_IMAGE_REPRODUCTION.md). To publish the studio, see [deployment](docs/DEPLOYMENT.md).
 
 ## 📁 Project structure
 
@@ -179,13 +179,13 @@ Forgery_Lens/
 │   └── receipt/          # single-image receipt study
 ├── web/
 │   ├── frontend/         # Next.js studio (static export)
-│   └── public/           # historical static UI and fictional specimens
+│   ├── specimens/        # fictional receipt specimens shared by studio and tests
+│   └── reference/        # local-only reference comparison studio
 ├── results/              # saved evidence JSON
 ├── release/              # historical synthetic model and metrics
 ├── docs/                 # report, model card, protocols, audits
 ├── tests/                # pytest, smoke and browser checks
 ├── scripts/              # setup and reproduction
-├── archive/              # retired Next.js shell
 ├── Dockerfile
 ├── render.yaml
 └── Makefile

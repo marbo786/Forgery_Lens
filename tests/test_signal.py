@@ -33,7 +33,7 @@ def test_unknown_documents_abstain(trained):
 @pytest.mark.artifacts("release/model.npz")
 def test_real_trained_predictor_on_demo_assets(trained):
     for filename in ("original.png", "edited.png", "blurred.png"):
-        with Image.open(ROOT / "web" / "public" / filename) as image:
+        with Image.open(ROOT / "web" / "specimens" / filename) as image:
             result = Prediction.model_validate(trained.predict(image))
         assert result.heatmap is not None
         if filename == "blurred.png":

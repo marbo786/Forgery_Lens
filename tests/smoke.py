@@ -23,9 +23,7 @@ def main():
     parser.add_argument("--image", type=Path)
     parser.add_argument("--public-profile", action="store_true")
     args = parser.parse_args()
-    for path in ("/", "/studio", "/research", "/methodology", "/about", "/privacy"):
-        assert b"ForgeryLens" in fetch(args.url, path), path
-    assert fetch(args.url, "/assets/original.png").startswith(b"\x89PNG")
+    assert json.loads(fetch(args.url, "/"))["service"] == "ForgeryLens API"
     health = json.loads(fetch(args.url, "/api/v1/health"))
     assert health["status"] == "ok"
     if args.image:
@@ -34,7 +32,7 @@ def main():
         assert result["analysis_id"] and result["model_version"]
         assert json.loads(fetch(args.url, "/api/v1/ready")) == {"status": "ready"}
     if args.public_profile:
-        for path, method in (("/studio/compare", "GET"), ("/api/v1/compare", "POST"),
+        for path, method in (("/studio", "GET"), ("/studio/compare", "GET"), ("/api/v1/compare", "POST"),
                              ("/assets/reference_studio.js", "GET"),
                              ("/assets/comparison-examples/north-quay.png", "GET")):
             request = Request(args.url.rstrip("/") + path, method=method)
