@@ -27,7 +27,7 @@ export function Workbench({ evidence, data }: { evidence: ReactNode; data: Resul
         <section className="work-section" id="results" aria-labelledby="results-heading">
           <div className="section-heading"><h2 id="results-heading" data-scroll-heading tabIndex={-1}>Research results</h2><p>See how the detector ranked edits across receipt sources, and how image stress affected performance.</p></div>
           <StaticResults data={data} />
-          <ChartExplorer />
+          <ChartExplorer data={data} />
         </section>
         <section className="limits-band" id="limits" aria-labelledby="limits-heading">
           <div className="limits-intro">

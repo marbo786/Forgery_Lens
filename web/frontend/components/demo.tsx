@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { CircleHelp, FileImage, ListChecks, ScanLine, TriangleAlert, UploadCloud } from 'lucide-react';
+import { CircleHelp, FileImage, ListChecks, TriangleAlert, UploadCloud } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import original from '../../specimens/original.png';
 import edited from '../../specimens/edited.png';
@@ -9,10 +9,9 @@ import blurred from '../../specimens/blurred.png';
 import originalThumb from './assets/original-thumb.webp';
 import editedThumb from './assets/edited-thumb.webp';
 import blurredThumb from './assets/blurred-thumb.webp';
-import { Button } from '@/components/ui/button';
 import { ReceiptViewer } from '@/components/receipt-viewer';
 import savedSamples from '@/data/sample-results.json';
-import { decisionLabels, percent, replay, validateFile, type Analysis, type ReceiptResult, type Sample } from '@/lib/receipt-client';
+import { decisionLabels, percent, savedAnalysis, validateFile, type Analysis, type ReceiptResult, type Sample } from '@/lib/receipt-client';
 
 // The document score is the single highest-scoring tile. When that tile lies outside the edit,
 // the edited and original samples record the same score, which reads as a bug without context.
@@ -24,7 +23,7 @@ const samples = { edited: { image: edited, thumbnail: editedThumb, name: 'Edited
   original: { image: original, thumbnail: originalThumb, name: 'Original' },
   blurred: { image: blurred, thumbnail: blurredThumb, name: 'Blurred' } } as const;
 type Selection = { kind: 'sample'; sample: Sample } | { kind: 'file'; file: File; type: string; url: string };
-type State = { status: 'idle' | 'validating' | 'working' } |
+type State = { status: 'idle' | 'validating' } |
   { status: 'ready'; result: ReceiptResult } | { status: 'failed'; message: string };
 
 function Findings({ result, note }: { result: Analysis; note?: string }) {
@@ -62,14 +61,12 @@ export default function Demo() {
   const [state, setState] = useState<State>({ status: 'idle' });
   const [dragging, setDragging] = useState(false);
   const [version, setVersion] = useState(0);
-  const controller = useRef<AbortController | null>(null);
   const uploadUrl = useRef<string | null>(null);
   const validation = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);
   const dragDepth = useRef(0);
 
   function cancel() {
-    controller.current?.abort();
     validation.current++;
   }
 
@@ -79,22 +76,17 @@ export default function Demo() {
   }
 
   useEffect(() => () => {
-    controller.current?.abort();
     if (uploadUrl.current) URL.revokeObjectURL(uploadUrl.current);
     validation.current++;
   }, []);
 
-  async function run(sample: Sample) {
+  function run(sample: Sample) {
     cancel();
-    const task = new AbortController();
-    controller.current = task;
-    setState({ status: 'working' });
     try {
-      const result = await replay(sample, task.signal);
-      if (!task.signal.aborted) setState({ status: 'ready', result });
+      setState({ status: 'ready', result: savedAnalysis(sample) });
     } catch (error) {
-      if (!task.signal.aborted) setState({ status: 'failed',
-        message: error instanceof Error ? error.message : 'The saved output could not be loaded. Try again.' });
+      setState({ status: 'failed',
+        message: error instanceof Error ? error.message : 'The saved output could not be loaded.' });
     }
   }
 
@@ -121,17 +113,15 @@ export default function Demo() {
     clearUpload();
     setSelection({ kind: 'sample', sample });
     setVersion(old => old + 1);
-    void run(sample);
+    run(sample);
   }
 
-  const working = state.status === 'working';
   const result = state.status === 'ready' && state.result.outcome === 'analyzed' ? state.result : undefined;
   const preview = selection?.kind === 'sample'
     ? { src: samples[selection.sample].image.src, name: samples[selection.sample].name + ' fictional receipt' }
     : selection?.kind === 'file' ? { src: selection.url, name: 'Selected receipt image' } : null;
 
-  const surfaceState = dragging ? 'drag' : state.status === 'working' ? 'processing'
-    : state.status === 'ready' ? (result ? 'result' : 'unsupported') : state.status;
+  const surfaceState = dragging ? 'drag' : state.status === 'ready' ? (result ? 'result' : 'unsupported') : state.status;
 
   return (
     <div className="demo-body">
@@ -173,14 +163,8 @@ export default function Demo() {
           </div>
           <div className="result-slot" aria-live="polite">
             {state.status === 'validating' && <p>Checking the image…</p>}
-            {working && <div className="processing-panel" role="status">
-              <ScanLine size={23} aria-hidden="true" />
-              <p>Loading saved model output.</p>
-              <Button type="button" variant="outline" onClick={() => { cancel(); setState({ status: 'idle' }); }}>Cancel</Button>
-            </div>}
             {state.status === 'failed' && <div className="outcome-message">
               <h3>Analysis unavailable</h3><p>{state.message}</p>
-              {selection?.kind === 'sample' && <Button type="button" onClick={() => run(selection.sample)}>Retry</Button>}
             </div>}
             {state.status === 'ready' && state.result.outcome === 'unsupported_input' &&
               <div className="outcome-message" data-state="unsupported"><h3>Unsupported input</h3><p>{state.result.advice}</p></div>}

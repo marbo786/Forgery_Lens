@@ -165,6 +165,7 @@ Uploads are capped at 8 MiB and 16 megapixels, single frame. `/api/v1/analyze` a
 | Install dependencies | `make setup` | `python scripts/setup.py` |
 | Run tests | `make test` | `python -m pytest` |
 | Lint | `make lint` | `python -m ruff check api research scripts tests web/frontend/scripts` |
+| Studio lint and unit tests | | `npm --prefix web/frontend run lint`, `npm --prefix web/frontend test` |
 | Start studio | `make demo` (installs on first run) | `npm --prefix web/frontend run setup`, then `npm --prefix web/frontend run demo` |
 | Reproduction inputs | `make reproduce` | `python scripts/reproduce.py` |
 

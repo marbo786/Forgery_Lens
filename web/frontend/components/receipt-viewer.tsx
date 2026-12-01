@@ -45,6 +45,8 @@ export function ReceiptViewer({ src, name, result, showEdit }: {
         <button type="button" className="icon-button grid-button" aria-label="Show tile grid" aria-pressed={grid}
           disabled={!tiles.length} onClick={() => setGrid(!grid)}><Grid2X2 size={17} aria-hidden="true" /></button>
       </div>
+      {/* A pan-and-zoom viewport: focusable so the arrow keys can pan it, with matching pointer dragging. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */}
       <div className="stage scan-stage" data-zoomed={zoom > 1} data-lenis-prevent={zoom > 1 ? '' : undefined} tabIndex={0} role="group"
         aria-label="Receipt image. Zoom in, then use arrow keys or drag to pan."
         onPointerDown={(event) => {

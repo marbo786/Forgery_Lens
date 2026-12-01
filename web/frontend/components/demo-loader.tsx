@@ -10,7 +10,10 @@ export function DemoLoader() {
 
   useEffect(() => {
     if (open || !ref.current) return;
-    if (!('IntersectionObserver' in window)) { setOpen(true); return; }
+    if (!('IntersectionObserver' in window)) {
+      const frame = requestAnimationFrame(() => setOpen(true));
+      return () => cancelAnimationFrame(frame);
+    }
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) setOpen(true);
     }, { rootMargin: '48px' });

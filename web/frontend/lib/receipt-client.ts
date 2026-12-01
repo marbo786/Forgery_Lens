@@ -1,3 +1,5 @@
+import savedSamples from '@/data/sample-results.json';
+
 export type Bounds = { x: number; y: number; width: number; height: number };
 export type Tile = Bounds & { logit: number };
 export type Decision = 'prioritize_review' | 'normal_queue' | 'inconclusive';
@@ -44,7 +46,7 @@ const bounds = (value: unknown): value is Bounds => object(value) &&
 const decisions = ['prioritize_review', 'normal_queue', 'inconclusive'];
 const reasons = ['unreadable', 'unsupported_format', 'animated', 'too_large', 'empty'];
 
-function parseResult(value: unknown): ReceiptResult {
+export function parseResult(value: unknown): ReceiptResult {
   if (object(value) && typeof value.advice === 'string') {
     if (value.outcome === 'unsupported_input' && reasons.includes(String(value.reason))) return value as Unsupported;
     if (value.outcome === 'analyzed' && decisions.includes(String(value.decision)) &&
@@ -57,7 +59,7 @@ function parseResult(value: unknown): ReceiptResult {
       return value as Analysis;
     }
   }
-  throw new Error('The receipt service returned an unreadable result.');
+  throw new Error('A saved result is unreadable.');
 }
 
 export async function validateFile(file: File): Promise<Unsupported | { type: string }> {
@@ -91,12 +93,9 @@ export async function validateFile(file: File): Promise<Unsupported | { type: st
   return { type };
 }
 
-export async function replay(sample: Sample, signal: AbortSignal): Promise<Analysis> {
-  const response = await fetch('/data/sample-results.json', { signal });
-  if (!response.ok) throw new Error('Saved specimen results are unavailable. Try again.');
-  const data: unknown = await response.json();
-  const entry = object(data) ? data[sample] : null;
-  const result = parseResult(object(entry) ? entry.result : null);
+/** The recorded model output for a bundled fictional specimen, validated like any other result. */
+export function savedAnalysis(sample: Sample): Analysis {
+  const result = parseResult(savedSamples[sample].result);
   if (result.outcome !== 'analyzed') throw new Error('No analysis was saved for this specimen.');
   return result;
 }

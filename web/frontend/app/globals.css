@@ -173,9 +173,8 @@ button:disabled { cursor: default; }
 .demo-specimens button { padding: var(--space-2); }
 .demo-specimens img { height: 2.7rem; }
 .result-slot { border-top: 1px solid var(--border); padding-top: var(--space-4); }
-.outcome-message, .processing-panel, .findings { display: grid; justify-items: start; gap: var(--space-3); }
+.outcome-message, .findings { display: grid; justify-items: start; gap: var(--space-3); }
 .finding-note { border-left: 2px solid var(--accent); padding-left: var(--space-3); color: var(--muted-foreground); font-size: var(--size-small); line-height: 1.5; }
-.processing-panel svg { color: var(--accent); }
 .decision { --decision-tone: var(--decision-inconclusive); border-radius: var(--radius-sm); border: 1px solid var(--border); border-left: 2px solid var(--decision-tone); background: var(--muted); color: var(--decision-tone); font-size: var(--size-small); padding: var(--space-1) var(--space-2); font-weight: 660; }
 .decision[data-decision='prioritize_review'] { --decision-tone: var(--decision-review); }
 .decision[data-decision='normal_queue'] { --decision-tone: var(--decision-queue); }

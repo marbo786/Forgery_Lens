@@ -14,12 +14,3 @@ export type ResultsData = {
   limits: Record<'priority_recall' | 'shifted_f1' | 'coverage' | 'accepted_error' | 'queue_load' | 'shifted_ece' | 'median_ms' | 'parameters', Limit>;
   published_shift: { coverage: number; accepted_error: number; binary_fpr: number; binary_recall: number };
 };
-
-export async function readResults(signal?: AbortSignal): Promise<ResultsData> {
-  const response = await fetch('/data/results.json', { signal });
-  if (!response.ok) throw new Error('The saved results could not be loaded.');
-  const data = await response.json() as ResultsData;
-  if (!data.sources || !data.limits || !data.published_shift || ![data.cohorts, data.reliability, data.risk, data.pareto, data.stress]
-    .every(Array.isArray)) throw new Error('The saved results file is unreadable.');
-  return data;
-}

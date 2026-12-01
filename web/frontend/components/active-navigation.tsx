@@ -60,7 +60,9 @@ export function ActiveNavigation() {
         <a className="repository-link" href={repository}>GitHub <span aria-hidden="true">↗</span></a>
       </div>
       <dialog id="site-menu" className="mobile-menu" ref={menu} aria-label="Site menu" data-lenis-prevent onClose={() => setOpen(false)}>
-        <button autoFocus onClick={() => menu.current?.close()}>Close menu</button>
+        {/* autofocus inside a modal <dialog> sets where focus lands when showModal() opens it (HTML spec guidance). */}
+        {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
+        <button type="button" autoFocus onClick={() => menu.current?.close()}>Close menu</button>
         <nav aria-label="Mobile navigation">{sectionLinks(true)}</nav>
       </dialog>
     </header>

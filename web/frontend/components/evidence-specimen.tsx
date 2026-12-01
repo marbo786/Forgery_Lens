@@ -1,9 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
+import { useEffect, useRef, useState } from 'react';
 import { CircleHelp, ArrowDownRight } from 'lucide-react';
 import { decisionLabels, percent, type Analysis } from '@/lib/receipt-client';
 import specimen from '../../specimens/specimen.json';
@@ -14,6 +11,23 @@ const edit = specimen.edit_region;
 const width = paper.width;
 const height = paper.height;
 
+function heroMotion(gsap: typeof import('gsap').gsap, section: HTMLElement) {
+  const media = gsap.matchMedia();
+  media.add('(prefers-reduced-motion: no-preference)', () => {
+    const scroll = gsap.timeline({ scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true } });
+    scroll.to('.hero-start', { xPercent: -8 }, 0).to('.hero-end h1, .hero-end .hero-word', { xPercent: 8 }, 0)
+      .to('.hero-sheet', { rotation: 0, scale: 1.05 }, 0).fromTo('.hero-tiles', {opacity: 0}, {opacity: .4}, 0);
+  });
+  media.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+    const move = (e: PointerEvent) => {
+      const r = section.getBoundingClientRect();
+      gsap.to('.hero-art', { x: ((e.clientX-r.left)/r.width-.5)*12, duration: .3, overwrite: true });
+    };
+    section.addEventListener('pointermove', move);
+    return () => { section.removeEventListener('pointermove', move); gsap.killTweensOf(section.querySelector('.hero-art')); };
+  });
+}
+
 export function EvidenceSpecimen({ evidence }: { evidence: Record<'edited' | 'original', SavedEvidence> }) {
   const root = useRef<HTMLElement>(null);
   const [split, setSplit] = useState(100);
@@ -22,30 +36,22 @@ export function EvidenceSpecimen({ evidence }: { evidence: Record<'edited' | 'or
   const misses = tile.x >= edit.x + edit.width || edit.x >= tile.x + tile.width ||
     tile.y >= edit.y + edit.height || edit.y >= tile.y + tile.height;
 
-  useGSAP(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      const intro = gsap.timeline({ defaults: { duration: .55, ease: 'power2.out' } });
-      intro.from('.hero-grid', { opacity: 0 }).from('.hero-word', { clipPath: 'inset(0 0 100% 0)' }, 0)
-        .from('.hero-sheet', { y: 20, rotation: -12 }, .08)
-        .fromTo('.lens-sweep', { y: -60 }, { y: 0, duration: .65 }, .28)
-        .from('.hero-hud, .hero-end a', { opacity: .4 }, .85);
-      const scroll = gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true } });
-      scroll.to('.hero-start', { xPercent: -8 }, 0).to('.hero-end h1, .hero-end .hero-word', { xPercent: 8 }, 0)
-        .to('.hero-sheet', { rotation: 0, scale: 1.05 }, 0).fromTo('.hero-tiles', {opacity: 0}, {opacity: .4}, 0);
-    });
-    media.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
-      const section = root.current!;
-      const move = (e: PointerEvent) => {
-        const r = section.getBoundingClientRect();
-        gsap.to('.hero-art', { x: ((e.clientX-r.left)/r.width-.5)*12, duration: .3, overwrite: true });
-      };
-      section.addEventListener('pointermove', move);
-      return () => { section.removeEventListener('pointermove', move); gsap.killTweensOf(section.querySelector('.hero-art')); };
-    });
-    return () => media.revert();
-  }, {scope: root});
+  // The intro animation is CSS (hero.css) so it plays from the first paint. GSAP only drives the scroll and
+  // pointer effects, which need no JavaScript before the page is interactive, so it loads lazily.
+  useEffect(() => {
+    const section = root.current;
+    if (!section) return;
+    let active = true;
+    let revert: (() => void) | undefined;
+    void Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
+      if (!active) return;
+      gsap.registerPlugin(ScrollTrigger);
+      const context = gsap.context(() => heroMotion(gsap, section), section);
+      revert = () => context.revert();
+    }).catch(() => {});
+    return () => { active = false; revert?.(); };
+  }, []);
+
 
   return <section ref={root} className="study-hero" aria-label="ForgeryLens introduction">
     <div className="hero-grid" aria-hidden="true" />

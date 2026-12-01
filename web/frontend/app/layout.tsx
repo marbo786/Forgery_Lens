@@ -14,7 +14,7 @@ const inter = localFont({
 });
 
 const display = localFont({
-  src: './fonts/BebasNeue-Regular.ttf',
+  src: './fonts/BebasNeue-Regular.woff2',
   variable: '--font-bebas',
   weight: '400',
   display: 'swap',

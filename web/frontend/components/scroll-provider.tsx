@@ -27,6 +27,9 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
     const header = document.querySelector<HTMLElement>('[data-scroll-header]');
     const root = document.documentElement;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Smooth scrolling only helps wheel and trackpad input. Touch scrolling stays native (Lenis would leave it
+    // alone anyway), so phones skip loading Lenis and running its per-frame loop.
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     let lenis: Lenis | null = null;
     let anchor: Anchor | null = null;
     let restorePosition: number | null = null;
@@ -147,15 +150,15 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
 
     function setMotionPreference() {
       const request = ++motionRequest;
-      if (reducedMotion.matches) {
+      if (reducedMotion.matches || !finePointer.matches) {
         destroyLenis();
         if (anchor) align(anchor, false);
         return;
       }
       if (lenis) return;
-      void Promise.all([import('lenis'), import('gsap'), import('gsap/ScrollTrigger'), import('@gsap/react')]).then(([{ default: Scroll }, { gsap }, { ScrollTrigger }, { useGSAP }]) => {
+      void Promise.all([import('lenis'), import('gsap'), import('gsap/ScrollTrigger')]).then(([{ default: Scroll }, { gsap }, { ScrollTrigger }]) => {
         if (request !== motionRequest) return;
-        gsap.registerPlugin(ScrollTrigger, useGSAP);
+        gsap.registerPlugin(ScrollTrigger);
         const media = gsap.matchMedia();
         media.add('(prefers-reduced-motion: no-preference)', () => {
           const scroll = new Scroll({ autoRaf: false, lerp: 0.13, syncTouch: false, anchors: false });
@@ -187,6 +190,7 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
     window.addEventListener('wheel', releaseAnchor, { passive: true, capture: true });
     window.addEventListener('keydown', handleKey);
     reducedMotion.addEventListener('change', setMotionPreference);
+    finePointer.addEventListener('change', setMotionPreference);
     const initial = hashTarget(window.location.hash);
     if (initial) go(initial, false, false);
     scheduleSync();
@@ -208,6 +212,7 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('wheel', releaseAnchor, true);
       window.removeEventListener('keydown', handleKey);
       reducedMotion.removeEventListener('change', setMotionPreference);
+      finePointer.removeEventListener('change', setMotionPreference);
     };
   }, []);
 

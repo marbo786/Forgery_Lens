@@ -21,6 +21,11 @@ Audit date: 1 December 2026, against `main` at `8024d9a`.
 | Phase 1 (1.1–1.8) | **Done.** For 1.2 the endpoint was removed, not tested (see 3.1); its payload moved to `FrozenReceiptDemo.analyze()`, which now has a contract test. |
 | 3.1 Live mode | **Done: removed.** Live mode is gone from the studio, and `/api/v1/receipt/analyze` and `api/receipt_preview.py` are deleted. This also retires 2.2 and the API half of 2.3. |
 | Phase 2 | **Done**, with two limits. **2.1:** the code and tests for trusted proxy hops are in, but `FORGERYLENS_TRUSTED_PROXY_HOPS` stays 0 (today's behaviour) until someone confirms Render's `X-Forwarded-For` chain; see [deployment](DEPLOYMENT.md#adapter-selection-and-request-limits). **2.3:** the frozen reference-comparison decoder is deliberately left alone because its source is hash-locked. 2.7 has no hashed pip lock yet; that is part of 4.4. |
+| Phase 3 | **Done except 3.6.**
+- **3.3:** mobile Lighthouse went from 89 to 93 (DevTools throttling) and from 89 to 91 (simulated). The hero intro is CSS, GSAP loads lazily, Lenis is skipped on touch devices, and the display font is WOFF2.
+- **3.4:** the page's build-time imports are the single data source.
+- **3.5:** ESLint (Next + full jsx-a11y) and Vitest run in CI. The unused Button stack and `@gsap/react` are removed.
+- **3.6:** physical-phone and hosted checks need a deploy and a real device. |
 | 3.2 Old UIs | **Done: retired.** `web/public` and `archive/next-shell` are deleted, and FastAPI serves only the API. Specimens moved to `web/specimens/`, and the local-only reference studio to `web/reference/`. |
 
 Severity: **H** = broken or misleading now, **M** = real weakness, **L** = cleanup.
