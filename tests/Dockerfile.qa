@@ -1,9 +1,10 @@
 FROM forgerylens:release-qa
 USER root
 WORKDIR /app
-COPY api/requirements-dev.txt api/requirements-dev.txt
-COPY research/requirements.txt research/requirements-reference.txt research/
-RUN python -m pip install --no-cache-dir -r api/requirements-dev.txt -r research/requirements-reference.txt && python -m pip check
+COPY api/requirements.txt api/requirements-dev.txt api/
+COPY research/requirements.txt research/requirements-receipt.txt research/requirements-reference.txt research/
+RUN python -m pip install --no-cache-dir -r api/requirements-dev.txt -r research/requirements-receipt.txt \
+    -r research/requirements-reference.txt && python -m pip check
 COPY api/ api/
 COPY research/ research/
 COPY tests/ tests/
