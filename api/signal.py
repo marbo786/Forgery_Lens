@@ -86,7 +86,7 @@ def regions(heatmap, threshold=.5):
                     component.append(neighbor)
         if len(component) < 2:
             continue
-        rows, cols = zip(*component)
+        rows, cols = zip(*component, strict=True)
         boxes.append((
             max(float(heatmap[y, x]) for y, x in component),
             {"x": min(cols) / w, "y": min(rows) / h, "width": (max(cols) - min(cols) + 1) / w,
@@ -103,7 +103,8 @@ class Predictor(Signal):
         if scope == "synthetic" and specimen is None:
             return {
                 "decision": "inconclusive",
-                "warnings": ["This checkpoint has only been validated on fictional specimens. Decision and heatmap are disabled for other documents."],
+                "warnings": ["This checkpoint has only been validated on fictional specimens. "
+                             "Decision and heatmap are disabled for other documents."],
             }
         score, grid = self.evaluate(matrix)
         probability = float(sigmoid(score / self.meta["temperature"] + self.meta.get("bias", 0.0)))
@@ -121,7 +122,8 @@ class Predictor(Signal):
             "decision": decision,
             "predicted_class": None if rejected else "manipulated" if suggested else "genuine",
             "calibrated_probability": None if scope == "synthetic" and not specimen else probability,
-            "uncertainty": None if scope == "synthetic" and not specimen else float(2 * min(probability, 1 - probability)),
+            "uncertainty": (None if scope == "synthetic" and not specimen
+                            else float(2 * min(probability, 1 - probability))),
             "heatmap": {"width": grid.shape[1], "height": grid.shape[0], "values": mask.ravel().tolist()},
             "regions": regions(mask) if suggested else [],
             "warnings": warnings,

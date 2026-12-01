@@ -91,7 +91,7 @@ def score_features(pairs, kind):
 
 def mask_targets(documents, count, bags):
     targets = []
-    for pair, (_, edited) in zip(select_pairs(documents, count, 42), bags):
+    for pair, (_, edited) in zip(select_pairs(documents, count, 42), bags, strict=True):
         _, mask, _ = documents.load(pair[1])
         overlaps = np.array([mask.crop(tuple(box)).histogram()[255] for box in edited.boxes])
         x0, y0, x1, y1 = edited.boxes.T
@@ -130,7 +130,7 @@ def evaluate(train, val, bags, reference, evidence=None, targets=None, timings=N
     result["source_score_delta_quantiles"] = quantiles(gaps)
     result["wrong_way_pairs"] = int((gaps < -1e-6).sum())
     if evidence is not None:
-        rows = [localization(score, *target) for score, target in zip(evidence, targets)]
+        rows = [localization(score, *target) for score, target in zip(evidence, targets, strict=True)]
         result["localization"] = {key: float(np.mean([row[key] for row in rows])) for key in rows[0]}
         result["localization"]["lift_at_1"] = result["localization"]["hit_at_1"] - result["localization"]["uniform_hit_at_1"]
     if timings is not None:

@@ -150,7 +150,7 @@ def summarize(rows, cutoff):
         boot_cond = [policy_metrics(labels[take], *(values[take] for values in current), cutoff) for take in draws]
         metrics["paired_delta"] = {field: metrics[field] - base[field] for field in paired_fields}
         metrics["paired_delta_95"] = {
-            field: np.quantile([new[field] - old[field] for new, old in zip(boot_cond, boot_clean)], (.025, .975)).tolist()
+            field: np.quantile([new[field] - old[field] for new, old in zip(boot_cond, boot_clean, strict=True)], (.025, .975)).tolist()
             for field in paired_fields
         }
         if "occlusion" in condition:
@@ -206,7 +206,7 @@ def run(args):
 
     open_rows = []
     open_metrics = {}
-    for item, (_, _, content, _) in zip(inputs, open_inputs):
+    for item, (_, _, content, _) in zip(inputs, open_inputs, strict=True):
         result = demo.score(decode_upload(content))
         open_rows.append({**item, **asdict(result)})
     for kind in dict.fromkeys(item["type"] for item in inputs):

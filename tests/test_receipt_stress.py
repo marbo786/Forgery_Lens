@@ -1,3 +1,8 @@
+import pytest
+
+pytest.importorskip("sklearn")
+pytest.importorskip("torch")
+
 import numpy as np
 from PIL import Image
 

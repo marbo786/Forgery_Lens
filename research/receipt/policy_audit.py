@@ -45,7 +45,7 @@ def audit(artifacts):
         for policy, evidence in (("probability_half", report["classification_at_probability_half"]),
                                  ("nominal_five_percent", report["operating_points"]["0.05"])):
             data = results[role][policy]
-            if list(map(list, zip(data["other"], data["flag"]))) != evidence["confusion"]:
+            if list(map(list, zip(data["other"], data["flag"], strict=True))) != evidence["confusion"]:
                 raise ValueError(f"Confusion mismatch for {role}/{policy}")
     timing = artifacts / "receipt-pareto-v1/scores-and-timings.csv"
     with timing.open(newline="") as stream:

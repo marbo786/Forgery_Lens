@@ -101,7 +101,7 @@ class MatchedCrops(Dataset):
         self.side, self.transform = side, transform
         self.entries, self.audit = [], defaultdict(list)
         self.load = lru_cache(maxsize=2)(self._load)
-        for index, pair in enumerate(self.pairs):
+        for index in range(len(self.pairs)):
             original, edited, mask = self.load(index)
             boxes = (oracle_boxes(mask, side) if threshold is None
                      else supervised_tiles(mask, side, stride, threshold))

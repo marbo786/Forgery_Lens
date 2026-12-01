@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("torch")
+
 from hashlib import md5, sha256
 import io
 import json
@@ -5,7 +9,6 @@ from zipfile import ZipFile
 
 import numpy as np
 from PIL import Image
-import pytest
 import torch
 from torch import nn
 

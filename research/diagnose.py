@@ -114,7 +114,7 @@ def inspect_pair(dataset, pair, preview):
 
 
 def distribution(values):
-    return dict(zip(("min", "p25", "median", "p75", "max"), np.quantile(values, [0, .25, .5, .75, 1]).tolist()))
+    return dict(zip(("min", "p25", "median", "p75", "max"), np.quantile(values, [0, .25, .5, .75, 1]).tolist(), strict=True))
 
 
 def score_diagnostics(outputs, temperature=1., bias=0.):

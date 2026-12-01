@@ -49,15 +49,18 @@ DOCS_PATHS = ("/docs", "/docs/oauth2-redirect", "/redoc")
 
 
 def configure_logging():
-    """Emit forgerylens.* records as one line each, independent of uvicorn's logging setup."""
-    root = logging.getLogger("forgerylens")
-    if root.handlers:
+    """Emit forgerylens.* records at FORGERYLENS_LOG_LEVEL, one line each.
+
+    Records still propagate, so a host that configures the root logger (or pytest) receives them. A handler is
+    only attached when nothing above would print them; uvicorn configures its own loggers, not the root.
+    """
+    service = logging.getLogger("forgerylens")
+    service.setLevel(os.getenv("FORGERYLENS_LOG_LEVEL", "INFO").upper())
+    if service.handlers or logging.getLogger().handlers:
         return
     handler = logging.StreamHandler()
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
-    root.addHandler(handler)
-    root.setLevel(os.getenv("FORGERYLENS_LOG_LEVEL", "INFO").upper())
-    root.propagate = False
+    service.addHandler(handler)
 
 
 class ServiceHeaders:

@@ -130,7 +130,7 @@ def evaluate(model, documents, count, device, gallery=None, spatial=False):
 
 
 def collate(samples):
-    images, labels = zip(*samples)
+    images, labels = zip(*samples, strict=True)
     return torch.cat(images), torch.cat(labels)
 
 

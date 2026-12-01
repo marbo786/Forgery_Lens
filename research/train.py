@@ -28,7 +28,7 @@ STRESSES = ("blur", "low_light", "jpeg", "occlusion")
 
 
 def cache(dataset):
-    images, masks, labels = zip(*(dataset[index] for index in range(len(dataset))))
+    images, masks, labels = zip(*(dataset[index] for index in range(len(dataset))), strict=True)
     if len(set(labels)) != 2:
         raise ValueError("each dataset partition requires genuine and manipulated examples")
     return TensorDataset(torch.stack(images), torch.stack(masks), torch.tensor(labels))

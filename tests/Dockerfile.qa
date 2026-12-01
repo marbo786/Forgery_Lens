@@ -8,7 +8,7 @@ RUN python -m pip install --no-cache-dir -r api/requirements-dev.txt -r research
 COPY api/ api/
 COPY research/ research/
 COPY tests/ tests/
-COPY pytest.ini ./
+COPY pytest.ini pyproject.toml constraints.txt ./
 COPY web/reference/ web/reference/
 COPY web/specimens/ web/specimens/
 USER 10001

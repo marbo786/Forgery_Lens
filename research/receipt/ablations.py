@@ -123,7 +123,7 @@ def legacy_scores(folder, cached, seed, map_weight):
         write_rows(output, [{"sample_id": row["sample_id"], "source_group": row["source_group"],
                              "label": int(row["label"] == "manipulated"), "logit": float(logit),
                              "iou": "", "hit": "", "milliseconds": ""}
-                            for row, logit in zip(documents.rows, logits)])
+                            for row, logit in zip(documents.rows, logits, strict=True)])
 
 
 def metrics(folder, audiences, reference=None):
@@ -150,7 +150,7 @@ def aggregate(rows, reference=None):
         values = [row[field] for row in rows]
         result[field] = {"mean": mean(values), "sample_sd": stdev(values)}
         if reference:
-            deltas = [value - row[field] for value, row in zip(values, reference)]
+            deltas = [value - row[field] for value, row in zip(values, reference, strict=True)]
             result[field]["paired_delta"] = {"per_seed": deltas, "mean": mean(deltas), "sample_sd": stdev(deltas)}
     return result
 

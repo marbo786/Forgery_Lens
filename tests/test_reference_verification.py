@@ -1,6 +1,8 @@
+import pytest
+
+pytest.importorskip("torch")
 
 import numpy as np
-import pytest
 import torch
 
 cv2 = pytest.importorskip("cv2")
@@ -19,7 +21,7 @@ def test_nuisance_has_reproducible_independent_draws_and_warped_mask():
     a = nuisance(photo, mask, random_stream("source", 0, "transformed", 42), "transformed")
     b = nuisance(photo, mask, random_stream("source", 0, "transformed", 42), "transformed")
     c = nuisance(photo, mask, random_stream("source", 1, "transformed", 42), "transformed")
-    assert all(np.array_equal(first, second) for first, second in zip(a, b))
+    assert all(np.array_equal(first, second) for first, second in zip(a, b, strict=True))
     assert not np.array_equal(a[0], c[0])
     assert np.array_equal(a[1], project(mask, a[3], mask.shape, nearest=True))
     assert a[1].any() and set(np.unique(a[2])) <= {0, 1}
@@ -64,7 +66,7 @@ def test_paired_model_is_symmetric_and_masks_invalid_regions():
     valid[:, :, :8] = 0
     forward = model(a, b, valid)
     reverse = model(b, a, valid)
-    for left, right in zip(forward, reverse):
+    for left, right in zip(forward, reverse, strict=True):
         torch.testing.assert_close(left, right)
     assert not forward[2][:, :, :2].any()
 

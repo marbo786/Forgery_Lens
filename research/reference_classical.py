@@ -110,7 +110,8 @@ def run(args):
     alignment = {}
     for regime, rows in alignment_audit.items():
         keep = [row for row in rows if row["accepted"]]
-        median = lambda data, key: float(np.median([row[key] for row in data])) if data else None
+        def median(data, key):
+            return float(np.median([row[key] for row in data])) if data else None
         alignment[regime] = {
             "pairs": len(rows), "accepted_fraction": len(keep) / len(rows),
             "accepted_genuine": sum(r["class"] == 0 for r in keep) / (len(rows) / 2),

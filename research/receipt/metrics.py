@@ -82,7 +82,7 @@ def bootstrap(groups, y, logits, repeats, paired=None, iou=None, threshold=None)
                            iou[take][labels == 1].mean(), (scores[labels == 1] > threshold).mean(),
                            (scores[labels == 0] > threshold).mean()])
     names = ["paired_auroc_delta"] if paired is not None else ["auroc", "ap", "iou", "recall_at_5pct", "fpr_at_5pct"]
-    return dict(zip(names, np.quantile(values, [.025, .975], axis=0).T.tolist())) if values else {}
+    return dict(zip(names, np.quantile(values, [.025, .975], axis=0).T.tolist(), strict=True)) if values else {}
 
 
 def evaluate(calibration, evaluation, output, repeats=500, compare=None):
@@ -96,7 +96,7 @@ def evaluate(calibration, evaluation, output, repeats=500, compare=None):
     thresholds = frozen_thresholds(calibration_y, calibration_logit)
     iou = np.array([float(row["iou"]) if row["iou"] else 0. for row in rows])
     hits = np.array([int(row["hit"]) if row["hit"] else 0 for row in rows])
-    joined = [{**row, "calibrated_probability": float(probability)} for row, probability in zip(rows, p)]
+    joined = [{**row, "calibrated_probability": float(probability)} for row, probability in zip(rows, p, strict=True)]
     ranked = sorted(joined, key=lambda row: float(row["logit"]))
     times = [float(row["milliseconds"]) for row in rows if row["milliseconds"]]
     report = {
@@ -123,7 +123,7 @@ def evaluate(calibration, evaluation, output, repeats=500, compare=None):
         if set(by_sample) != {row["sample_id"] for row in rows}:
             raise ValueError("Paired score tables must contain the same sample IDs")
         matches = [by_sample[row["sample_id"]] for row in rows]
-        for first, second in zip(rows, matches):
+        for first, second in zip(rows, matches, strict=True):
             if any(first[key] != second[key] for key in ("label", "source_group")):
                 raise ValueError("Paired predictions disagree on labels or source groups")
         paired = np.array([float(row["logit"]) for row in matches])

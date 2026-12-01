@@ -1,10 +1,13 @@
+import pytest
+
+pytest.importorskip("torch")
+
 import csv
 import json
 from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image, PngImagePlugin
-import pytest
 import torch
 
 from research.manifest import file_sha256

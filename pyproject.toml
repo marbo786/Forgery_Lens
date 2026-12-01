@@ -27,9 +27,11 @@ research = [
     "torchvision",
 ]
 dev = [
+    "coverage",
     "httpx",
     "playwright",
     "pytest",
+    "pytest-cov",
     "ruff",
 ]
 
@@ -42,5 +44,19 @@ version = {attr = "api.__version__"}
 [tool.setuptools.package-data]
 research = ["phase_f_policy.json"]
 
+[tool.ruff]
+line-length = 120
+
 [tool.ruff.lint]
-select = ["E9", "F63", "F7", "F82", "B023"]
+select = ["E", "F", "W", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Hash-locked by research/phase_f_policy.json (verify_freeze); any edit invalidates the frozen comparison policy.
+"research/reference_compare.py" = ["ALL"]
+"research/reference_data.py" = ["ALL"]
+"research/reference_verification.py" = ["ALL"]
+# Line length is not enforced in the research code of record: wrapping it would rewrite large parts of the
+# files that produced the published results for no behavioural change. All other rules apply there.
+"research/*" = ["E501"]
+# Test modules import optional dependencies after pytest.importorskip().
+"tests/*" = ["E402"]

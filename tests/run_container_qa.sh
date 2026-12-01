@@ -38,7 +38,7 @@ python tests/smoke.py http://127.0.0.1:8780 --image web/specimens/edited.png --p
 
 # The QA-only overlay uses tracked research/test files and is never published.
 mkdir "$temp/research"
-git archive HEAD api research tests pytest.ini web/reference web/specimens | tar -xf - -C "$temp/research"
+git archive HEAD api research tests pytest.ini pyproject.toml constraints.txt web/reference web/specimens | tar -xf - -C "$temp/research"
 docker build --file tests/Dockerfile.qa --tag forgerylens:research-qa "$temp/research"
 docker run --rm --entrypoint python forgerylens:research-qa -m pytest -q -p no:cacheprovider
 docker run -d --name "$research_name" --network host -e FORGERYLENS_REFERENCE_RESEARCH=1 \

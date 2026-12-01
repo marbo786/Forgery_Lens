@@ -7,8 +7,8 @@ The [single-image receipt study ledger](../SINGLE_IMAGE_RESULTS.md) indexes the 
 | Partition and task | Configuration | Recorded result | Source |
 | --- | --- | --- | --- |
 | Synthetic clean / shifted historical holdouts | Released local model | AUROC 0.794 / 0.512 | [Project status](../PROJECT_STATUS.md) |
-| Frozen AIForge in-domain / shifted holdouts | Whole-image baseline | AUROC 0.501 / 0.501 | [External results](../ForgeryLens_AIForge_Results.md) |
-| Frozen AIForge in-domain / shifted holdouts | Local teacher | AUROC 0.500 / 0.504, mask IoU 0.022 / 0.026 | [External results](../ForgeryLens_AIForge_Results.md) |
+| Frozen AIForge in-domain / shifted holdouts | Whole-image baseline | AUROC 0.501 / 0.501 | [External results](ForgeryLens_AIForge_Results.md) |
+| Frozen AIForge in-domain / shifted holdouts | Local teacher | AUROC 0.500 / 0.504, mask IoU 0.022 / 0.026 | [External results](ForgeryLens_AIForge_Results.md) |
 | A, 24 training pairs, epoch 80 | Original joint loss → width 24 and batch 8 | Training AUROC 0.568 → 0.828 | [Phase A](MODEL_FAILURE_ANALYSIS.md) |
 | A, 228 development-validation pairs | Width 24 and batch 8 | AUROC 0.501 | [Phase A](MODEL_FAILURE_ANALYSIS.md) |
 | B, 228 development-validation pairs, annotation-guided crops | Tight 112px / contextual 224px | AUROC 0.574 ± 0.019 / 0.531 ± 0.013 across three seeds | [Phase B](PATCH_EVIDENCE_ANALYSIS.md) |

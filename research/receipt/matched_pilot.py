@@ -68,7 +68,7 @@ def run(args):
         logits = legacy.collect(baseline, cached[role])[0]
         audit.write_rows(folder / f"{role}.csv", [{"sample_id": r["sample_id"], "source_group": r["source_group"],
                         "label": int(r["label"] == "manipulated"), "logit": float(logit), "hit": "", "iou": "", "milliseconds": ""}
-                        for r, logit in zip(docs[role].rows, logits)])
+                        for r, logit in zip(docs[role].rows, logits, strict=True)])
     evaluate(folder / "calibration.csv", folder / "validation.csv", folder / "metrics.json",
              compare=args.reference / "validation.csv")
     del cached

@@ -51,9 +51,9 @@ class BackgroundTiles(Dataset):
             authentic, altered, mask = self.load(index)
             boxes = tile_boxes(mask.size, side, stride)
             overlap = [mask.crop(box).histogram()[255] for box in boxes]
-            ranked = sorted(zip(overlap, boxes), key=lambda item: (-item[0], item[1]))
+            ranked = sorted(zip(overlap, boxes, strict=True), key=lambda item: (-item[0], item[1]))
             positives = [box for area, box in ranked if area >= threshold * side ** 2][:2]
-            candidates = [box for area, box in zip(overlap, boxes) if area == 0]
+            candidates = [box for area, box in zip(overlap, boxes, strict=True) if area == 0]
             scores = None
             if hard_ratio and candidates and positives:
                 _, a = document_scores(model, authentic, side, stride, "rgb", device, tile_batch)
@@ -63,7 +63,7 @@ class BackgroundTiles(Dataset):
             backgrounds = select_background(candidates, random_ratio * len(positives), hard_ratio * len(positives),
                                             seed + index, scores) if candidates and positives else []
             if scores is not None:
-                lookup = dict(zip(candidates, scores))
+                lookup = dict(zip(candidates, scores, strict=True))
                 hard_scores.extend(float(lookup[box]) for box, kind in backgrounds if kind == "hard")
             self.samples.extend((index, box, backgrounds[step::len(positives)])
                                 for step, box in enumerate(positives))

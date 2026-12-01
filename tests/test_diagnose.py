@@ -1,7 +1,10 @@
+import pytest
+
+pytest.importorskip("torch")
+
 from types import SimpleNamespace
 
 import numpy as np
-import pytest
 
 from research.diagnose import change_stats, score_diagnostics, select_pairs
 

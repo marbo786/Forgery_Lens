@@ -9,7 +9,20 @@ The [course report](ForgeryLens_Technical_Report.pdf) and [receipt model card](M
 | Public studio | Static Next.js export on [Cloudflare Workers](https://patient-cake-9531.marboo786.workers.dev/). It replays saved outputs for fictional specimens and previews other images locally. There is no live scoring mode. |
 | API | FastAPI service (`Dockerfile`, `render.yaml`) serving only the historical synthetic model's API. It has no web pages. The opt-in reference comparison studio is served to loopback clients only. |
 | CI | Lint, CPU pytest, studio typecheck, build and Chromium checks, and Docker container checks on every push and pull request to `main`. |
-| Open work | [Audit and fix plan](AUDIT_AND_FIX_PLAN.md) and [release checklist](RELEASE_READINESS_CHECKLIST.md#receipt-studio-release). |
+| Open work | [Audit and fix plan](AUDIT_AND_FIX_PLAN.md) and [release checks](#receipt-studio-release-checks). |
+
+## Receipt Studio release checks
+
+| Check | Status |
+| --- | --- |
+| Static export, keyboard controls, reduced motion and static content without JavaScript | Passed locally. Playwright covered 1440, 768 and 390 px in both themes. CI builds the export and runs `tests/browser_smoke.py` on it. |
+| Local Lighthouse | Desktop 99 performance and 100 accessibility. Mobile 83 performance and 100 accessibility, with mobile below the 90 target. Rechecked 1 December 2026 (Lighthouse 12.8, mobile, median of three, export served with compression): **93** with DevTools throttling (89 before the Phase 3 changes) and **91** with simulated throttling (89 before). Blocking time fell from 398 to 272 ms. Recheck on the deployed Worker. |
+| Mobile scrolling | Emulated Chromium checks passed. Physical-phone verification is pending. |
+| Cloudflare | Production deployment and hosted smoke test have yet to be verified. Run `python tests/browser_smoke.py https://patient-cake-9531.marboo786.workers.dev/` after deploying. |
+
+After deployment, load the [Worker](https://patient-cake-9531.marboo786.workers.dev/) in dark and light mode at desktop and mobile widths. Replay a saved specimen, inspect the tile overlay, and try an unsupported PDF. Open interactive charts and adjust the development threshold. With JavaScript disabled, check that results, method and limits remain readable.
+
+[Archived Phase H container gate](history/PHASE_H_RELEASE.md)
 
 ## Historical synthetic release and Reference Studio
 
@@ -21,7 +34,7 @@ The [course report](ForgeryLens_Technical_Report.pdf) and [receipt model card](M
 | Serving model | The pickle-free NumPy release matched PyTorch at 80 additional inputs. Median warm batch-one CPU forward pass was 2.81 ms. Demo specimens are selected independently of test sets and illustrate model behavior. Unknown user images return inconclusive. |
 | Verification | At release, the test suite covered model package loading, image analysis, artifact availability, result schema, OOD abstention, and manifest deduplication. Current checks run in CI. |
 | Public deployment | The Docker deployment on Render's free instance originally served a Forensic Studio page from commit `b913eeca97a5ab2e78c6dc7d34a79647ae5295ef`. That page is retired; the service now provides only the API, and the public studio is on Cloudflare. |
-| External benchmark | The AIForge-Doc v2.0.1 receipt experiment is complete. After removing 31 duplicate source groups, 2,617 pairs passed the manifest audit. The validation-selected model reached ROC-AUC 0.500 on CORD and SROIE and 0.504 on WildReceipt. Mean mask IoU was 0.022 and 0.026, respectively. See the [benchmark results](ForgeryLens_AIForge_Results.md). |
+| External benchmark | The AIForge-Doc v2.0.1 receipt experiment is complete. After removing 31 duplicate source groups, 2,617 pairs passed the manifest audit. The validation-selected model reached ROC-AUC 0.500 on CORD and SROIE and 0.504 on WildReceipt. Mean mask IoU was 0.022 and 0.026, respectively. See the [benchmark results](history/ForgeryLens_AIForge_Results.md). |
 | Native patch evidence | Tight oracle crops averaged 0.574 AUROC across three seeds. Fixed image-only tiling reached 0.520 AUROC with max pooling in a 64-pair validation screen. See the [Phase B analysis](history/PATCH_EVIDENCE_ANALYSIS.md). |
 | Off-mask negatives | Random negatives improved top-tile localization across all three seeds. Mined negatives reached 0.521 top-3-pooled receipt AUROC, close to the 0.520 historical max result. See the [Phase C analysis](history/HARD_NEGATIVE_ANALYSIS.md). |
 | Document-level MIL | Frozen PatchNet attention reached 0.510 AUROC at best across three full-validation seeds. ImageNet MobileNetV3 attention reached 0.507 on the full split, compared with 0.500 for the randomized control. The research checkpoint remains unsuitable for deployment. See the [MIL analysis](history/MIL_ANALYSIS.md). |

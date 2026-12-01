@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("torch")
+
 import csv
 from io import BytesIO
 import json
@@ -5,7 +9,6 @@ from math import exp
 import shutil
 
 from PIL import Image
-import pytest
 import torch
 
 from research.manifest import file_sha256, resolve_image

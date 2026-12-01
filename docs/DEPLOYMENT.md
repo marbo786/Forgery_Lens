@@ -26,7 +26,7 @@ npx wrangler login
 npx wrangler deploy --config web/frontend/wrangler.jsonc
 ```
 
-Use the Cloudflare account that owns `patient-cake-9531`. After deploying, run the [Receipt Studio smoke test](RELEASE_READINESS_CHECKLIST.md#receipt-studio-release) on the [existing Worker URL](https://patient-cake-9531.marboo786.workers.dev/). [Cloudflare static asset deployment](https://developers.cloudflare.com/workers/static-assets/get-started/)
+Use the Cloudflare account that owns `patient-cake-9531`. After deploying, run the [Receipt Studio smoke test](PROJECT_STATUS.md#receipt-studio-release-checks) on the [existing Worker URL](https://patient-cake-9531.marboo786.workers.dev/). [Cloudflare static asset deployment](https://developers.cloudflare.com/workers/static-assets/get-started/)
 
 ## Cloudflare dashboard upload
 

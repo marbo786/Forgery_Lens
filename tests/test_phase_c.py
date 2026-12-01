@@ -1,8 +1,11 @@
+import pytest
+
+pytest.importorskip("torch")
+
 from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image
-import pytest
 import torch
 
 from research.hard_negatives import BackgroundTiles, require_training, select_background

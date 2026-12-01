@@ -60,7 +60,8 @@ def review_points(development):
             raise ValueError("Confidence coverage differs from the saved risk curve")
         review = [label for _, flag, label in accepted if flag]
         points.append({**{key: point[key] for key in ("confidence", "coverage", "accepted_error")},
-                       "review_count": len(review), "edits_caught": sum(review), "false_flags": len(review) - sum(review)})
+                       "review_count": len(review), "edits_caught": sum(review),
+                       "false_flags": len(review) - sum(review)})
     genuine, edited = development["operating_points"]["0.05"]["confusion"]
     if (points[0]["false_flags"], points[0]["edits_caught"]) != (genuine[1], edited[1]):
         raise ValueError("Ungated counts differ from the saved operating point")
@@ -75,7 +76,8 @@ def main():
     targets = (ROOT / SOURCES["targets"]).read_text(encoding="utf-8")
     policy = (ROOT / SOURCES["model_card"]).read_text(encoding="utf-8")
     parameters = int(read("model")["parameters"])
-    if not all(value in targets for value in ("90%", "0.75", "100 ms", "50% coverage", "10%", "105.15", "1% assumed prevalence")):
+    expected = ("90%", "0.75", "100 ms", "50% coverage", "10%", "105.15", "1% assumed prevalence")
+    if not all(value in targets for value in expected):
         raise ValueError("Review the published requirements before exporting the limits")
     if not all(value in policy for value in ("prioritized zero", "six genuine and six edited", "2,660")):
         raise ValueError("Review the published routing replay before exporting the limits")
@@ -98,7 +100,8 @@ def main():
         "stress_pairs": stress["pairs"],
         "limits": {
             "priority_recall": {"observed": 0, "target": .9},
-            "shifted_f1": {"observed": round(shifted["classification_at_probability_half"]["macro_f1"], 4), "target": .75},
+            "shifted_f1": {"observed": round(shifted["classification_at_probability_half"]["macro_f1"], 4),
+                           "target": .75},
             "coverage": {"observed": development_gate["coverage"], "target": .5},
             "accepted_error": {"observed": development_gate["accepted_error"], "target": .1},
             "queue_load": {"observed": 105.15, "target": 100},

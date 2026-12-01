@@ -1,8 +1,11 @@
+import pytest
+
+pytest.importorskip("torch")
+
 from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image
-import pytest
 import torch
 
 from research.mil_bags import load_bag, make_encoder

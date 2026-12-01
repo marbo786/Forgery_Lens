@@ -52,8 +52,8 @@ def summary(rows, calibration):
         present = keep & (np.maximum(probability, 1 - probability) >= confidence)
         risk.append({"minimum_probability": confidence, "coverage": float(present.mean()),
                      "error": float(np.mean((probability[present] >= .5) != truth[present])) if present.any() else None})
-    edits = [item for item, use in zip(rows, evaluation) if use and item["label"] == 1]
-    times = [item["milliseconds"] for item, use in zip(rows, evaluation) if use]
+    edits = [item for item, use in zip(rows, evaluation, strict=True) if use and item["label"] == 1]
+    times = [item["milliseconds"] for item, use in zip(rows, evaluation, strict=True) if use]
     return {"calibration_pairs": int(calibration.sum() // 2), "evaluation_pairs": int(evaluation.sum() // 2),
             "auroc": float(roc_auc_score(truth, raw)), "average_precision": float(average_precision_score(truth, raw)),
             "calibrated_metrics": classify(probability, truth, .5), "operating_points": operating,

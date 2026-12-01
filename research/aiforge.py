@@ -101,7 +101,7 @@ def prepare(package, destination, held_out):
         if set(assignments) != {"train", "validation", "test", "shifted_test"}:
             raise ValueError("Each partition needs at least one receipt pair. Check the held-out corpus.")
         root.mkdir(parents=True, exist_ok=False)
-        for (record, source, spec, forged, authentic, mask), split in zip(receipts, assignments):
+        for (record, source, spec, forged, authentic, mask), split in zip(receipts, assignments, strict=True):
             copied = {path: copy_asset(archive, prefix, str(path), root) for path in (forged, authentic, mask)}
             with Image.open(copied[forged]) as edited, Image.open(copied[authentic]) as original, Image.open(copied[mask]) as target:
                 if edited.size != original.size or edited.size != target.size:

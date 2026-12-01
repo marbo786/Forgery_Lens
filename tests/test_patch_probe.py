@@ -1,8 +1,11 @@
+import pytest
+
+pytest.importorskip("torch")
+
 from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image, ImageDraw
-import pytest
 
 from research.patch_data import MatchedCrops, check_source_splits, oracle_boxes, rgb_crop, supervised_tiles, tile_boxes
 from research.patch_probe import metrics, pool

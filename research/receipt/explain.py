@@ -50,7 +50,7 @@ def matched_control(image, boxes, top, mask_hits):
         pixels = np.asarray(gray.crop(box), dtype=np.float64)
         return np.array([pixels.mean(), pixels.std()])
 
-    candidates = [box for box, hit in zip(boxes, mask_hits)
+    candidates = [box for box, hit in zip(boxes, mask_hits, strict=True)
                   if not hit and not intersects(box, highlight) and (box[2] - box[0], box[3] - box[1]) == size]
     if not candidates:
         return None
@@ -104,7 +104,7 @@ def pair_audit(demo, documents, pair, reference, faithfulness):
     _, edited_scores = predict_tiles(demo, edited)
     hit = [mask.crop(box).getbbox() is not None for box in boxes]
     evidence = []
-    for index, image, scores in zip(pair, (original, edited), (original_scores, edited_scores)):
+    for index, image, scores in zip(pair, (original, edited), (original_scores, edited_scores), strict=True):
         row = documents.rows[index]
         expected = reference[row["sample_id"]]
         top = boxes[int(scores.argmax())]
@@ -153,7 +153,7 @@ def private_panel(path, item, image, mask):
     axes[2].imshow(image.crop(crop))
     axes[2].add_patch(Rectangle((tile[0] - crop[0], tile[1] - crop[1]), tile[2] - tile[0], tile[3] - tile[1],
                                 fill=False, edgecolor="#e79b29", linewidth=2))
-    for axis, title in zip(axes, ("Input region", "True edit mask", "Highest-scoring tile")):
+    for axis, title in zip(axes, ("Input region", "True edit mask", "Highest-scoring tile"), strict=True):
         axis.set_title(title)
         axis.set_axis_off()
     fig.suptitle(f"Case {item['case']} | logit {item['logit']:.3f} | cutoff {item['cutoff']:.3f}")
@@ -164,7 +164,7 @@ def geometry_panel(path, cases):
     from matplotlib.patches import Rectangle
 
     fig, axes = plt.subplots(1, len(cases), figsize=(10, 3.55))
-    for axis, item in zip(axes, cases):
+    for axis, item in zip(axes, cases, strict=True):
         width, height = item["document_size"]
         axis.add_patch(Rectangle((0, 0), 1, 1, facecolor="#f5f8fa", edgecolor="#607182"))
         if item["mask_bbox"]:

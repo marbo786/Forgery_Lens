@@ -80,8 +80,8 @@ def intervals(groups, labels, scores, cutoff, alternate=None, calibration=None, 
         if alternate is not None:
             values.append(roc - ranking(labels, alternate, weight)[0])
         samples.append(values)
-    keys = ("auroc", "ap", "fpr", "recall", "paired_auroc_delta")
-    return dict(zip(keys, np.quantile(samples, [.025, .975], axis=0).T.tolist()))
+    keys = ("auroc", "ap", "fpr", "recall") + (("paired_auroc_delta",) if alternate is not None else ())
+    return dict(zip(keys, np.quantile(samples, [.025, .975], axis=0).T.tolist(), strict=True))
 
 
 def cutoff_for(values):
@@ -108,7 +108,7 @@ def assess(table, calibration, alternate=None):
                                    if accept.any() else None]
     comparisons = {}
     by_spec = {}
-    for row, label, value in zip(table, labels, scores):
+    for row, label, value in zip(table, labels, scores, strict=True):
         spec = row["sample_id"].rsplit(":", 1)[0]
         key = (row["source_group"], spec)
         match = by_spec.setdefault(key, {})
@@ -125,7 +125,7 @@ def assess(table, calibration, alternate=None):
             raise ValueError("Paired tables have different sample IDs")
         matched = [by_id[row["sample_id"]] for row in table]
         if any((row["source_group"], row["label"]) != (other["source_group"], other["label"])
-               for row, other in zip(table, matched)):
+               for row, other in zip(table, matched, strict=True)):
             raise ValueError("Paired method source identity or label mismatch")
         alternate = np.array([float(row["logit"]) for row in matched])
         comparisons["paired_auroc_delta"] = ranking(labels, scores)[0] - ranking(labels, alternate)[0]

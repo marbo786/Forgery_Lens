@@ -2,7 +2,7 @@
 
 ## Receipt Studio web preview
 
-Open the [Worker URL](https://patient-cake-9531.marboo786.workers.dev/) or follow the [local run instructions](../README.md#try-the-demo). Compare the original and edited specimen in the hero, then replay a saved specimen in the studio. Use zoom, the tile grid, and the overlay opacity to inspect the model's highest-scoring patch. The interactive charts show published aggregates. The threshold explorer uses development results.
+Open the [Worker URL](https://patient-cake-9531.marboo786.workers.dev/) or follow the [local run instructions](../README.md#-try-the-demo). Compare the original and edited specimen in the hero, then replay a saved specimen in the studio. Use zoom, the tile grid, and the overlay opacity to inspect the model's highest-scoring patch. The interactive charts show published aggregates. The threshold explorer uses development results.
 
 The studio replays recorded results for the bundled fictional specimens. A custom image is previewed in the browser only and is never uploaded or scored. To score your own images, use the local Streamlit demo below. [Deployment](DEPLOYMENT.md)
 

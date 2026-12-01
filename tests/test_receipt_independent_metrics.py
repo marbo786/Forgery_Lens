@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("sklearn")
+
 import numpy as np
 import pytest
 from sklearn.metrics import average_precision_score, roc_auc_score

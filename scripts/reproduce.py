@@ -48,11 +48,13 @@ def main():
     if not any((args.archive, args.package, args.weights, args.output)):
         print(f"Obtain the full paired archive from the publisher: {DATASET_CARD}")
         print(f"Obtain the official pretrained checkpoint: {CHECKPOINT}")
-        print("Extract the package privately, then pass --archive, --package, --weights, and --output. Use --help for options.")
+        print("Extract the package privately, then pass --archive, --package, --weights, and --output. "
+              "Use --help for options.")
         return
     if not all((args.archive, args.package, args.weights, args.output)) or args.threads < 1:
         parser.error("supply all four paths and a positive thread count")
-    archive, package, weights, output = (value.resolve() for value in (args.archive, args.package, args.weights, args.output))
+    paths = (args.archive, args.package, args.weights, args.output)
+    archive, package, weights, output = (value.resolve() for value in paths)
     commands = stages(archive, package, weights, output, args.threads)
     if args.plan:
         for command in commands:
@@ -63,7 +65,8 @@ def main():
     for file in ("metadata.jsonl", "source_mapping.csv", "dataset_info.json"):
         if not (package / file).is_file():
             parser.error(f"the extracted package is missing {file}")
-    if output.is_relative_to(package) or any(output.is_relative_to(ROOT / name) for name in ("data", "artifacts", "results")):
+    protected = ("data", "artifacts", "results")
+    if output.is_relative_to(package) or any(output.is_relative_to(ROOT / name) for name in protected):
         parser.error("choose an output directory outside the dataset and saved evidence")
     output.mkdir(parents=True, exist_ok=False)
     for command in commands:

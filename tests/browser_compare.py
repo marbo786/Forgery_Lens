@@ -10,7 +10,7 @@ def contrast(foreground, background):
     def luminance(hex_color):
         values = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
         linear = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in values]
-        return sum(weight * value for weight, value in zip((.2126, .7152, .0722), linear))
+        return sum(weight * value for weight, value in zip((.2126, .7152, .0722), linear, strict=True))
     light, dark = sorted((luminance(foreground), luminance(background)), reverse=True)
     return (light + .05) / (dark + .05)
 
@@ -64,7 +64,8 @@ def main():
         page.mouse.move(x - 25, y - 20, steps=4)
         page.mouse.up()
         assert page.locator("#reference-view").evaluate("(el) => el.style.getPropertyValue('--y')") != "0%"
-        assert page.locator("#reference-view").evaluate("(el) => el.style.getPropertyValue('--y')") == page.locator("#candidate-view").evaluate("(el) => el.style.getPropertyValue('--y')")
+        pan_y = "(el) => el.style.getPropertyValue('--y')"
+        assert page.locator("#reference-view").evaluate(pan_y) == page.locator("#candidate-view").evaluate(pan_y)
         page.get_by_role("button", name="Before / after").click()
         page.locator("#swipe").focus()
         page.keyboard.press("Home")

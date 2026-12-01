@@ -27,7 +27,7 @@ def coverage(rows):
 
 def timing(rows):
     values = [row["ms"] for row in rows]
-    return dict(zip(("median_ms", "p95_ms"), np.percentile(values, [50, 95]).tolist())) if values else None
+    return dict(zip(("median_ms", "p95_ms"), np.percentile(values, [50, 95]).tolist(), strict=True)) if values else None
 
 
 def classification(rows):

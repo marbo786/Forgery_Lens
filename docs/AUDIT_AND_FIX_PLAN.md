@@ -26,6 +26,14 @@ Audit date: 1 December 2026, against `main` at `8024d9a`.
 - **3.4:** the page's build-time imports are the single data source.
 - **3.5:** ESLint (Next + full jsx-a11y) and Vitest run in CI. The unused Button stack and `@gsap/react` are removed.
 - **3.6:** physical-phone and hosted checks need a deploy and a real device. |
+| Phase 4 | **Done**, with two limits.
+- **4.1:** `scripts/setup.py` falls back to PyPI when the PyTorch CPU index is unreachable.
+- **4.2:** every torch- or scikit-learn-dependent test module skips itself when the package is missing; there is a new `make test-api`.
+- **4.3:** a synthetic end-to-end test runs protocol → full 15-run study → retrospective. Coverage is 37% → 42%, with a CI floor at 40%. The other experiment scripts still need similar tests to reach 60%.
+- **4.4:** a test checks that every pin agrees across `constraints.txt`, `pyproject.toml` and all requirements files.
+- **4.5:** ruff enforces `E,F,W,B` at 120 columns. Long lines are not enforced in `research/`, to avoid rewriting the code of record, and the three hash-locked files are exempt. `zip()` calls are strict: one intentional truncation was made explicit.
+- **4.6:** the docs have one status page and a complete index; the historical benchmark moved to `history/`.
+- **4.7:** CI runs the API tests on Python 3.10 and 3.13. |
 | 3.2 Old UIs | **Done: retired.** `web/public` and `archive/next-shell` are deleted, and FastAPI serves only the API. Specimens moved to `web/specimens/`, and the local-only reference studio to `web/reference/`. |
 
 Severity: **H** = broken or misleading now, **M** = real weakness, **L** = cleanup.
@@ -65,7 +73,7 @@ Tag **[WS]** = needs the original workspace (`data/`, `artifacts/`, checkpoints)
 | --- | --- | --- | --- |
 | 3.1 | H | **"Live detector" mode can't work in production.** It needs `NEXT_PUBLIC_FORGERYLENS_API_URL` pointing at a backend that serves `/api/v1/receipt/analyze`. The only deployed backend (Render, `render.yaml`) runs the historical NumPy model, without the receipt router or weights, and with CORS closed. | Decide: either (a) deploy a receipt backend (needs weights **[WS]**, see 5.3), or (b) remove or hide live mode and say so. Don't ship UI that can't work. |
 | 3.2 | M | There are three frontends. The Next.js studio (Cloudflare) is current. `web/public` is the old vanilla-JS studio, still served by the FastAPI app at `/` and still the only UI that CI tests. `archive/next-shell` is a retired version. | Make the Next.js studio the only public UI. Have FastAPI serve only the API (plus the opt-in local reference studio), and delete `archive/next-shell`; git history keeps it. Move the specimen PNGs that `demo.tsx` imports via `../../public/` into `web/frontend`. |
-| 3.3 | M | Mobile Lighthouse performance is 83 against a target of 90 (`RELEASE_READINESS_CHECKLIST.md`). The page ships three animation libraries (framer-motion, gsap and lenis), and the largest chunk is 492 KB (recharts). | Use one animation library (or CSS only), lazy-load recharts only when the charts open (already partly done), and drop lenis smooth scrolling on touch devices. Re-measure. |
+| 3.3 | M | Mobile Lighthouse performance is 83 against a target of 90 (release checks in `PROJECT_STATUS.md`). The page ships three animation libraries (framer-motion, gsap and lenis), and the largest chunk is 492 KB (recharts). | Use one animation library (or CSS only), lazy-load recharts only when the charts open (already partly done), and drop lenis smooth scrolling on touch devices. Re-measure. |
 | 3.4 | M | `results.json` is imported at build time (`page.tsx`) **and** fetched at runtime (`readResults` in `chart-explorer`). That is two sources of truth, and the runtime one is validated only shallowly. | Use the build-time import only, with a typed loader. |
 | 3.5 | M | No ESLint, no unit tests and no a11y checks for the frontend. | Add `next lint` (or eslint + `jsx-a11y`) and a few Vitest tests for `receipt-client.ts` (`parseResult`, `validateFile`), and run them in CI. |
 | 3.6 | L | Physical-phone scroll verification and the hosted Cloudflare smoke test are still open on the checklist. | Do them after 3.3. |

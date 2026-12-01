@@ -28,7 +28,7 @@ python -m research.gallery release web/public
 python -m research.report release docs/archive/ForgeryLens_Historical_Synthetic_Report.pdf
 ```
 
-For the historical whole-image AIForge experiment, follow the [benchmark write-up](../ForgeryLens_AIForge_Results.md). For the frozen single-image receipt study, follow the [reproduction guide](../SINGLE_IMAGE_REPRODUCTION.md).
+For the historical whole-image AIForge experiment, follow the [benchmark write-up](ForgeryLens_AIForge_Results.md). For the frozen single-image receipt study, follow the [reproduction guide](../SINGLE_IMAGE_REPRODUCTION.md).
 
 The [receipt study](../SINGLE_IMAGE_RESULTS.md) subsequently ran on paired AIForge data. The [fresh receipt evaluation](../FRESH_SHIFT_EVALUATION.md) still requires new source lineages.
 

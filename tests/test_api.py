@@ -228,10 +228,7 @@ def test_invalid_proxy_hops_fall_back_to_the_peer(monkeypatch):
     assert main.proxy_hops() == 1
 
 
-async def test_security_headers_request_id_and_access_log(client, caplog, monkeypatch):
-    import logging
-
-    monkeypatch.setattr(logging.getLogger("forgerylens"), "propagate", True)
+async def test_security_headers_request_id_and_access_log(client, caplog):
     caplog.set_level("INFO", logger="forgerylens.access")
     response = await client.get("/api/v1/health?token=secret", headers={"X-Forwarded-For": "198.51.100.7"})
     assert response.headers["x-content-type-options"] == "nosniff"
