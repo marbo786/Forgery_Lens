@@ -16,6 +16,14 @@ In the same loopback research mode, `GET /studio` (and `/studio/compare`) serves
 
 `research/receipt/demo.py` runs the frozen `receipt-preview-v1` policy locally in Streamlit. There is no HTTP endpoint for the frozen receipt detector.
 
+## Headers and logging
+
+Every response carries `X-Request-ID`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and `X-Frame-Options: DENY`. JSON responses also send `Content-Security-Policy: default-src 'none'`. `/docs` keeps FastAPI's defaults so Swagger UI can load, and the reference studio page sets its own policy. Cross-origin clients can read `Retry-After` and `X-Request-ID`.
+
+The service writes one JSON line per request to the `forgerylens.access` logger: request id, method, path, status and latency. It never logs client addresses, query strings, headers or image data. `FORGERYLENS_LOG_LEVEL` (default `INFO`) controls the `forgerylens` loggers.
+
+Image validation is shared by the API and the Streamlit demo (`api/imaging.py`). Empty uploads return 400, oversize ones 413, and unreadable, unsupported or animated images 415. The frozen reference comparison keeps its own hash-locked decoder.
+
 ## Saved receipt result format
 
 The studio replays `web/frontend/data/sample-results.json`, which `web/frontend/scripts/export-specimens.py` generates from the fictional specimens in `web/specimens/` with `FrozenReceiptDemo.analyze()`. Each specimen entry holds the image `sha256` and a `result` of this shape, validated in the browser by `web/frontend/lib/receipt-client.ts`:

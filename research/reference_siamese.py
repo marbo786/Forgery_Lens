@@ -14,7 +14,7 @@ from torch import nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, TensorDataset
 
-from api.network import block
+from research.networks import block
 from research.reference_compare import register, regions
 from research.reference_data import PINNED_MANIFEST, pairs, project
 from research.reference_metrics import calibration_split, pixel_metrics, summary

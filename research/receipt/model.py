@@ -106,7 +106,7 @@ def training_data(documents, fraction, mode):
         if negatives:
             gray = original.convert("L")
 
-            def edge_density(box):
+            def edge_density(box, gray=gray):
                 pixels = np.asarray(gray.crop(box), dtype=np.float32)
                 return np.abs(np.diff(pixels, axis=1)).mean() + np.abs(np.diff(pixels, axis=0)).mean()
 

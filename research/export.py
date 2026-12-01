@@ -8,7 +8,7 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from api.network import ReceiptNet
+from research.networks import ReceiptNet
 from api.signal import Predictor, pixels
 from research.data import specimen
 

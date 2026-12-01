@@ -18,9 +18,38 @@ ROOT = Path(__file__).resolve().parents[1]
 SPECIMEN = ROOT / "web" / "specimens" / "original.png"
 
 
+def site_headers(folder):
+    """Headers from the export's Cloudflare `_headers` file that apply to every path (`/*`)."""
+    rules, active = [], False
+    path = folder / "_headers"
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else ():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not line[0].isspace():
+            active = line.strip() == "/*"
+        elif active:
+            name, _, value = line.strip().partition(":")
+            rules.append((name.strip(), value.strip()))
+    return rules
+
+
 class QuietHandler(SimpleHTTPRequestHandler):
+    extra_headers = ()
+
+    def end_headers(self):
+        for name, value in self.extra_headers:
+            self.send_header(name, value)
+        super().end_headers()
+
     def log_message(self, *args):
         pass
+
+
+class QuietServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        pass  # the browser closing a connection mid-transfer is not a test failure
 
 
 @contextmanager
@@ -31,7 +60,8 @@ def served(target):
     folder = Path(target).resolve()
     if not (folder / "index.html").is_file():
         raise SystemExit(f"{folder} has no index.html. Run `npm --prefix web/frontend run build` first.")
-    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(folder)))
+    handler = type("SiteHandler", (QuietHandler,), {"extra_headers": tuple(site_headers(folder))})
+    server = QuietServer(("127.0.0.1", 0), partial(handler, directory=str(folder)))
     Thread(target=server.serve_forever, daemon=True).start()
     try:
         yield f"http://127.0.0.1:{server.server_address[1]}/"
@@ -43,6 +73,8 @@ def check_studio(browser, url):
     page = browser.new_page(viewport={"width": 1360, "height": 900})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda message: errors.append(message.text)
+            if message.type == "error" and "Content Security Policy" in message.text else None)
     page.goto(url)
     expect(page).to_have_title("ForgeryLens | Receipt review")
     page.locator("#demo").scroll_into_view_if_needed()

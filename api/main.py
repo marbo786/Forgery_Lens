@@ -1,10 +1,10 @@
 import asyncio
+import ipaddress
 import json
 import logging
 import os
 from collections import OrderedDict, deque
 from contextlib import asynccontextmanager
-from io import BytesIO
 from math import ceil
 from pathlib import Path
 from time import monotonic, perf_counter
@@ -13,19 +13,17 @@ from uuid import uuid4
 import anyio
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from PIL import Image, ImageOps, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import MutableHeaders
 from starlette.requests import ClientDisconnect
 
 from . import __version__
 from .contracts import Analysis, Prediction
+from .imaging import FORMATS, MAX_BYTES, MAX_PIXELS, ImageRejected, decode_image
 from .signal import create_predictor
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = ROOT / "release"
-MAX_BYTES = 8 * 1024 * 1024
-MAX_PIXELS = 16_000_000
-FORMATS = ("PNG", "JPEG", "WEBP")
 EXPERIMENTS = ("summary", "robustness", "ablations", "calibration")
 RATE_LIMIT = 30
 RATE_WINDOW_SECONDS = 60
@@ -36,7 +34,101 @@ UPLOAD_TIMEOUT_SECONDS = 20
 STUDIO_URL = "https://patient-cake-9531.marboo786.workers.dev/"
 DEFAULT_ADAPTER = "api.signal:create_predictor"
 ADAPTER_FACTORIES = {DEFAULT_ADAPTER: create_predictor}
-log = logging.getLogger(__name__)
+log = logging.getLogger("forgerylens.api")
+access_log = logging.getLogger("forgerylens.access")
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
+    "Cross-Origin-Resource-Policy": "same-site",
+}
+# JSON responses never need to load anything. The interactive /docs pages load Swagger UI from a CDN,
+# so they keep FastAPI's defaults; the local reference studio sets its own policy.
+API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+DOCS_PATHS = ("/docs", "/docs/oauth2-redirect", "/redoc")
+
+
+def configure_logging():
+    """Emit forgerylens.* records as one line each, independent of uvicorn's logging setup."""
+    root = logging.getLogger("forgerylens")
+    if root.handlers:
+        return
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
+    root.addHandler(handler)
+    root.setLevel(os.getenv("FORGERYLENS_LOG_LEVEL", "INFO").upper())
+    root.propagate = False
+
+
+class ServiceHeaders:
+    """Add security headers and an X-Request-ID, and log one line per request.
+
+    The log records method, path, status, latency and request id only: no client address, query
+    string, headers or body, so uploaded documents never reach the logs.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        request_id = uuid4().hex
+        started = perf_counter()
+        status = 500
+
+        async def send_with_headers(message):
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = message["status"]
+                headers = MutableHeaders(scope=message)
+                for name, value in SECURITY_HEADERS.items():
+                    headers.setdefault(name, value)
+                if scope["path"] not in DOCS_PATHS:
+                    headers.setdefault("Content-Security-Policy", API_CSP)
+                headers["X-Request-ID"] = request_id
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_with_headers)
+        finally:
+            access_log.info(json.dumps({
+                "request_id": request_id, "method": scope["method"], "path": scope["path"],
+                "status": status, "ms": round((perf_counter() - started) * 1000, 2),
+            }))
+
+
+def proxy_hops():
+    """How many trusted reverse proxies append to X-Forwarded-For in front of this service."""
+    value = os.getenv("FORGERYLENS_TRUSTED_PROXY_HOPS", "0").strip() or "0"
+    if not value.isdecimal() or int(value) > 8:
+        log.error("Ignoring invalid FORGERYLENS_TRUSTED_PROXY_HOPS; rate limits use the direct peer")
+        return 0
+    return int(value)
+
+
+TRUSTED_PROXY_HOPS = proxy_hops()
+
+
+def client_address(request: Request) -> str:
+    """The rate-limit key: the direct peer, or the address the trusted proxies recorded for it.
+
+    Each trusted proxy appends the address it received the request from, so with N trusted hops the
+    N-th entry from the right is the client. Entries further left are supplied by the client and are
+    never trusted.
+    """
+    peer = request.client.host if request.client else ""
+    if not TRUSTED_PROXY_HOPS:
+        return peer
+    forwarded = [part.strip() for header in request.headers.getlist("x-forwarded-for")
+                 for part in header.split(",") if part.strip()]
+    if len(forwarded) < TRUSTED_PROXY_HOPS:
+        return peer
+    candidate = forwarded[-TRUSTED_PROXY_HOPS]
+    try:
+        return str(ipaddress.ip_address(candidate))
+    except ValueError:
+        return peer
 
 
 class AnalysisAdmission:
@@ -110,6 +202,7 @@ def load_predictor():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    configure_logging()
     app.state.predictor = load_predictor()
     app.state.analysis_admission = AnalysisAdmission()
     yield
@@ -121,21 +214,16 @@ app.add_middleware(
     allow_origins=[item.strip() for item in os.getenv("FORGERYLENS_ORIGINS", "").split(",") if item.strip()],
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
+    expose_headers=["Retry-After", "X-Request-ID"],
 )
+app.add_middleware(ServiceHeaders)
 
 
-def decode_document(content: bytes) -> Image.Image:
+def decode_document(content: bytes):
     try:
-        with Image.open(BytesIO(content), formats=FORMATS) as image:
-            if image.width * image.height > MAX_PIXELS:
-                raise HTTPException(413, "Use an image with at most 16 megapixels.")
-            if getattr(image, "is_animated", False):
-                raise HTTPException(415, "Use a single-frame JPEG, PNG or WebP image.")
-            return ImageOps.exif_transpose(image).convert("RGB")
-    except Image.DecompressionBombError as error:
-        raise HTTPException(413, "Use an image with at most 16 megapixels.") from error
-    except (UnidentifiedImageError, OSError, ValueError, SyntaxError) as error:
-        raise HTTPException(415, "Upload a readable JPEG, PNG or WebP image.") from error
+        return decode_image(content)
+    except ImageRejected as error:
+        raise HTTPException(error.status, str(error)) from error
 
 
 @app.get("/api/v1/health")
@@ -193,19 +281,19 @@ async def analyze(request: Request):
     ):
         raise HTTPException(415, "Send the encoded image as the request body.")
     admission = request.app.state.analysis_admission
-    admission.check_rate(request.client.host if request.client else "")
+    admission.check_rate(client_address(request))
     async with admission.slot():
         content = bytearray()
         try:
             with anyio.fail_after(UPLOAD_TIMEOUT_SECONDS):
                 async for chunk in request.stream():
                     if len(content) + len(chunk) > MAX_BYTES:
-                        raise HTTPException(413, "Use an image no larger than 8 MiB.")
+                        raise HTTPException(413, "Choose an image no larger than 8 MiB.")
                     content.extend(chunk)
         except (TimeoutError, ClientDisconnect):
             raise HTTPException(408, "The image upload timed out or was interrupted.") from None
         if not content:
-            raise HTTPException(400, "The image is empty.")
+            raise HTTPException(400, "Choose a nonempty image.")
         return await run_in_threadpool(analyze_document, predictor, bytes(content))
 
 

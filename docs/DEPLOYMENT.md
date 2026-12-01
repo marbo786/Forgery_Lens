@@ -30,7 +30,9 @@ Use the Cloudflare account that owns `patient-cake-9531`. After deploying, run t
 
 ## Cloudflare dashboard upload
 
-The static uploader expects `index.html`, `_next/`, and `data/` at the archive root. Package the build output without the Wrangler configuration, source code, audit reports, or enclosing `out/` directory.
+The export includes `_headers`, copied from `web/frontend/public/_headers`, which sets the studio's Content-Security-Policy and other security headers on Cloudflare. CI serves the export with those headers and fails on any CSP violation, so change the policy there rather than in the dashboard.
+
+The static uploader expects `index.html`, `_next/`, `data/` and `_headers` at the archive root. Package the build output without the Wrangler configuration, source code, audit reports, or enclosing `out/` directory.
 
 ```sh
 python -c "import shutil; shutil.make_archive('ForgeryLens-Cloudflare-Static-Upload', 'zip', 'web/frontend/out')"
@@ -50,7 +52,14 @@ A free Render service can sleep during inactivity. Check resume time and steady-
 
 Leave `FORGERYLENS_ADAPTER` unset to discover the bundled model in `release/`. The allowlist accepts `api.signal:create_predictor`. An explicitly empty value disables the analyzer. A factory outside the allowlist leaves the model unavailable and readiness returns HTTP 503.
 
-The historical analyzer tracks requests by the ASGI peer IP and serializes scoring through a bounded, timed queue. The limiter and queue live in each worker. Behind a reverse proxy, configure Uvicorn's `--forwarded-allow-ips` for your trusted proxy addresses so the ASGI peer can reflect the client. With an untrusted proxy, traffic can share the proxy's bucket. [Uvicorn settings](https://uvicorn.dev/settings/#http)
+The historical analyzer rate-limits per client and serializes scoring through a bounded, timed queue. The limiter and queue live in each worker.
+
+By default the client is the direct TCP peer. Behind a reverse proxy (Render included), every visitor then shares the proxy's address and one 30-requests-per-minute budget. To key on real clients, set `FORGERYLENS_TRUSTED_PROXY_HOPS` to the number of proxies that each append an entry to `X-Forwarded-For`. The service then uses the entry that many places from the right and ignores anything further left, which the client controls. Count only proxies you have confirmed:
+
+- Setting it too low keys on a proxy address, which is today's behaviour.
+- Setting it too high lets clients choose their own key and bypass the limit.
+
+Confirm the count by logging the raw `X-Forwarded-For` header from a test request, then add the variable to `render.yaml`. Do not also enable Uvicorn's `--forwarded-allow-ips`, because it would rewrite the peer a second time.
 
 Use `FORGERYLENS_EXPERIMENTS_DIR` to point to approved, measured JSON artifacts. Summary, robustness, ablations and calibration files require a nonempty `run_id`. The [API contract](API_CONTRACT.md) describes accepted image formats and retry responses.
 

@@ -13,7 +13,7 @@ import torch.nn.functional as F
 from sklearn.metrics import average_precision_score, confusion_matrix, f1_score, recall_score, roc_auc_score
 from torch.utils.data import DataLoader, TensorDataset
 
-from api.network import ReceiptNet
+from research.networks import ReceiptNet
 from research.data import SYNTHETIC_SPLITS, ManifestDocuments, Specimens, features, perturb, specimen
 from research.manifest import audit
 

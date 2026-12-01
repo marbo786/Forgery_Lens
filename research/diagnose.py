@@ -13,7 +13,7 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import Subset
 
-from api.network import ReceiptNet
+from research.networks import ReceiptNet
 from api.signal import SIZE
 from research.data import ManifestDocuments
 from research.train import cache, collect, measures, probabilities, train

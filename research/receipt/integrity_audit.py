@@ -143,15 +143,19 @@ def runtime_audit():
         scripted = torch.jit.load(str(model_path), map_location="cpu").eval()
         class Export:
             mode = "full"
+
+            def __init__(self, module):
+                self.module = module
+
             def __call__(self, images):
-                return scripted(images)
+                return self.module(images)
         example_results = []
         for image in inputs:
             tiles = inference_tiles(image, "full")[1][:64]
             with torch.inference_mode():
                 tile_delta = float((eager(tiles) - scripted(tiles)).abs().max())
             a, box_a = predict(eager, image, 64)
-            b, box_b = predict(Export(), image, 64)
+            b, box_b = predict(Export(scripted), image, 64)
             example_results.append({"tile_logit_delta": tile_delta, "logit_delta": abs(a - b),
                                     "probability_delta": abs(probability(a) - probability(b)),
                                     "same_decision": bool((a > cutoff) == (b > cutoff)), "same_box": box_a == box_b})

@@ -4,6 +4,7 @@
 api/**
 !api/__init__.py
 !api/contracts.py
+!api/imaging.py
 !api/main.py
 !api/signal.py
 !api/requirements.txt

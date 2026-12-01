@@ -1,4 +1,5 @@
 from io import BytesIO
+import json
 from pathlib import Path
 
 import anyio
@@ -187,3 +188,62 @@ async def test_bundled_inference_through_api(monkeypatch, asgi_client):
         assert result.status_code == 200, result.text
         assert result.json()["heatmap"] is not None
         assert result.json()["calibrated_probability"] is not None
+
+
+async def test_rate_limit_uses_trusted_proxy_hops(client, monkeypatch):
+    main.app.state.predictor = ContractFixture()
+    monkeypatch.setattr(main, "TRUSTED_PROXY_HOPS", 1)
+    monkeypatch.setattr(main, "RATE_LIMIT", 1)
+    monkeypatch.setattr(main, "monotonic", lambda: 0)
+    first = {"X-Forwarded-For": "198.51.100.1"}
+    assert (await sample(client, png(), **first)).status_code == 200
+    assert (await sample(client, png(), **first)).status_code == 429
+    # A client-supplied entry to the left of the proxy's own entry does not change the key.
+    assert (await sample(client, png(), **{"X-Forwarded-For": "203.0.113.9, 198.51.100.1"})).status_code == 429
+    # Different real clients behind the same proxy get separate budgets.
+    assert (await sample(client, png(), **{"X-Forwarded-For": "198.51.100.2"})).status_code == 200
+
+
+@pytest.mark.parametrize(("hops", "header", "expected"), [
+    (0, "198.51.100.1", "127.0.0.1"),
+    (1, None, "127.0.0.1"),
+    (1, "not-an-address", "127.0.0.1"),
+    (2, "198.51.100.1", "127.0.0.1"),
+    (2, "203.0.113.9, 198.51.100.1, 192.0.2.10", "198.51.100.1"),
+])
+def test_client_address(monkeypatch, hops, header, expected):
+    from starlette.requests import Request
+
+    monkeypatch.setattr(main, "TRUSTED_PROXY_HOPS", hops)
+    headers = [(b"x-forwarded-for", header.encode())] if header else []
+    request = Request({"type": "http", "headers": headers, "client": ("127.0.0.1", 1)})
+    assert main.client_address(request) == expected
+
+
+def test_invalid_proxy_hops_fall_back_to_the_peer(monkeypatch):
+    for value in ("-1", "x", "99"):
+        monkeypatch.setenv("FORGERYLENS_TRUSTED_PROXY_HOPS", value)
+        assert main.proxy_hops() == 0
+    monkeypatch.setenv("FORGERYLENS_TRUSTED_PROXY_HOPS", "1")
+    assert main.proxy_hops() == 1
+
+
+async def test_security_headers_request_id_and_access_log(client, caplog, monkeypatch):
+    import logging
+
+    monkeypatch.setattr(logging.getLogger("forgerylens"), "propagate", True)
+    caplog.set_level("INFO", logger="forgerylens.access")
+    response = await client.get("/api/v1/health?token=secret", headers={"X-Forwarded-For": "198.51.100.7"})
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["content-security-policy"].startswith("default-src 'none'")
+    assert response.headers["x-frame-options"] == "DENY"
+    request_id = response.headers["x-request-id"]
+    assert len(request_id) == 32
+    assert (await client.get("/api/v1/health")).headers["x-request-id"] != request_id
+    assert "content-security-policy" not in (await client.get("/docs")).headers
+    assert (await client.get("/missing")).headers["x-content-type-options"] == "nosniff"
+    record = next(json.loads(r.getMessage()) for r in caplog.records
+                  if r.name == "forgerylens.access" and request_id in r.getMessage())
+    assert record == {"request_id": request_id, "method": "GET", "path": "/api/v1/health",
+                      "status": 200, "ms": record["ms"]}
+    assert "secret" not in caplog.text and "198.51.100.7" not in caplog.text

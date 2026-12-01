@@ -20,6 +20,7 @@ Audit date: 1 December 2026, against `main` at `8024d9a`.
 | --- | --- |
 | Phase 1 (1.1–1.8) | **Done.** For 1.2 the endpoint was removed, not tested (see 3.1); its payload moved to `FrozenReceiptDemo.analyze()`, which now has a contract test. |
 | 3.1 Live mode | **Done: removed.** Live mode is gone from the studio, and `/api/v1/receipt/analyze` and `api/receipt_preview.py` are deleted. This also retires 2.2 and the API half of 2.3. |
+| Phase 2 | **Done**, with two limits. **2.1:** the code and tests for trusted proxy hops are in, but `FORGERYLENS_TRUSTED_PROXY_HOPS` stays 0 (today's behaviour) until someone confirms Render's `X-Forwarded-For` chain; see [deployment](DEPLOYMENT.md#adapter-selection-and-request-limits). **2.3:** the frozen reference-comparison decoder is deliberately left alone because its source is hash-locked. 2.7 has no hashed pip lock yet; that is part of 4.4. |
 | 3.2 Old UIs | **Done: retired.** `web/public` and `archive/next-shell` are deleted, and FastAPI serves only the API. Specimens moved to `web/specimens/`, and the local-only reference studio to `web/reference/`. |
 
 Severity: **H** = broken or misleading now, **M** = real weakness, **L** = cleanup.

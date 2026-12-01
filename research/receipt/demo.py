@@ -1,16 +1,16 @@
 """Local demonstration of the frozen single-image receipt detector."""
 
 from dataclasses import dataclass
-from io import BytesIO
 import json
 from math import exp, isfinite
 from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
-from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
+from PIL import ImageDraw
 import torch
 
+from api.imaging import decode_image
 from research.manifest import file_sha256
 from research.receipt.model import inference_tiles, load_detector, pooled_logit, predict, tile_logits
 
@@ -22,9 +22,6 @@ LOCK_SHA256 = "d65421f5457ad6ecb91747b1ed6cd2fb4a86ea0c40a023124290a8239d6688e0"
 POLICY_VERSION = "receipt-preview-v1"
 CONFIDENCE_CUTOFF = .55
 DECISION_IDS = {"Prioritize review": "prioritize_review", "Normal queue": "normal_queue", "Inconclusive": "inconclusive"}
-MAX_BYTES = 8 * 1024 * 1024
-MAX_PIXELS = 16_000_000
-FORMATS = ("PNG", "JPEG", "WEBP")
 
 
 @dataclass(frozen=True)
@@ -49,15 +46,8 @@ def route_receipt(logit, probability, review_cutoff):
 
 
 def decode_upload(content):
-    if not 0 < len(content) <= MAX_BYTES:
-        raise ValueError("Choose a nonempty image no larger than 8 MiB.")
-    try:
-        with Image.open(BytesIO(content), formats=FORMATS) as source:
-            if source.width * source.height > MAX_PIXELS or getattr(source, "is_animated", False):
-                raise ValueError("Choose a single-frame image of at most 16 megapixels.")
-            return ImageOps.exif_transpose(source).convert("RGB")
-    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError) as error:
-        raise ValueError("Choose a readable single-frame JPEG, PNG, or WebP image.") from error
+    """Decode an upload with the API's limits; raises ValueError (ImageRejected) with user-facing advice."""
+    return decode_image(content)
 
 
 class FrozenReceiptDemo:

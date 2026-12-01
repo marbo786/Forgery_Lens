@@ -17,7 +17,7 @@ from torch import nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
-from api.network import block
+from research.networks import block
 from research.data import ManifestDocuments
 from research.patch_data import MatchedCrops, check_source_splits, rgb_crop, tile_boxes
 from research.diagnose import select_pairs
