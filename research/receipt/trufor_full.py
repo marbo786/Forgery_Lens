@@ -1,5 +1,6 @@
 """Run pinned TruFor document inference without storing private rasters."""
 import argparse
+import copy
 import csv
 from hashlib import sha1
 import json
@@ -82,11 +83,15 @@ def model_from_official_files():
     return model.eval(), provenance
 
 
+def model_device(model):
+    return next(model.parameters()).device
+
+
 @torch.inference_mode()
 def infer(model, image):
     rgb = torch.tensor(np.asarray(image).transpose(2, 0, 1), dtype=torch.float32)[None] / 256.0
-    pred, confidence, detection, _ = model(rgb)
-    heatmap = pred[0].softmax(dim=0)[1].numpy()
+    pred, confidence, detection, _ = model(rgb.to(model_device(model)))
+    heatmap = pred[0].softmax(dim=0)[1].float().cpu().numpy()
     whole_score = detection.sigmoid().item()
     if (heatmap.shape != (image.height, image.width) or confidence.shape[-2:] != heatmap.shape
             or not np.isfinite(heatmap).all() or not torch.isfinite(confidence).all()
@@ -95,11 +100,31 @@ def infer(model, image):
     return whole_score, heatmap
 
 
+class Runner:
+    """Score on the chosen device, retrying an image on CPU if the GPU runs out of memory."""
+
+    def __init__(self, model, device):
+        self.cpu = model
+        self.model = copy.deepcopy(model).to(device) if device.type != "cpu" else model
+        self.fallbacks = []
+
+    def __call__(self, image, sample_id):
+        if self.model is self.cpu:
+            return infer(self.cpu, image)
+        try:
+            return infer(self.model, image)
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            self.fallbacks.append(sample_id)
+            return infer(self.cpu, image)
+
+
 def score_row(model, row, root, process, panel_reference=None):
     start = perf_counter()
     with Image.open(resolve_image(root, row["image_path"])) as source:
         image = ImageOps.exif_transpose(source).convert("RGB")
-    document_score, heatmap = infer(model, image)
+    document_score, heatmap = (model(image, row["sample_id"]) if isinstance(model, Runner)
+                               else infer(model, image))
     if panel_reference is not None:
         with np.load(panel_reference, allow_pickle=False) as original:
             if (abs(document_score - float(original["score"].item())) > 2e-5
@@ -148,12 +173,14 @@ def evaluate_completed(output):
     for role, comparator in alternatives.items():
         predictions = output / f"trufor-{role}.csv"
         target = predictions.with_suffix(".metrics.json")
-        manifest = read_rows(FORMS) if role == "xfund" else receipts
         if target.exists() or not predictions.with_suffix(".provenance.json").is_file():
             continue
+        manifest = read_rows(FORMS) if role == "xfund" else receipts
         scores = read_rows(predictions)
         check_manifest(scores, manifest, "test" if role == "xfund" else role)
-        result = assess(scores, calibration_rows, read_rows(comparator))
+        # The residual-42 score tables are private; without them, report TruFor on its own.
+        result = assess(scores, calibration_rows, read_rows(comparator) if comparator.is_file() else None)
+        result["comparator"] = str(comparator) if comparator.is_file() else None
         edits = [row for row in scores if row["label"] == "1"]
         result.update({
             "mean_tile_iou": float(np.mean([float(row["iou"]) for row in edits])),
@@ -173,13 +200,22 @@ def main():
     parser.add_argument("--roles", nargs="+", required=True,
                         choices=("panel", "calibration", "validation", "test", "shifted_test", "xfund"))
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu",
+                        help="cuda or cpu; GPU out-of-memory images are rescored on CPU")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(args.threads)
-    model, provenance = model_from_official_files()
+    device = torch.device(args.device)
+    if device.type == "cuda":
+        # Keep full FP32 matmuls so GPU scores stay comparable with the official CPU outputs.
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+    cpu_model, provenance = model_from_official_files()
+    model = Runner(cpu_model, device)
     process = psutil.Process()
     for role in args.roles:
-        path = PANEL / "manifest.csv" if role == "panel" else FORMS if role == "xfund" else RECEIPTS
+        model.fallbacks = []
+        path =PANEL / "manifest.csv" if role == "panel" else FORMS if role == "xfund" else RECEIPTS
         root = (Path("AIForge-Doc-v2.0") if role == "xfund" else Path("data/aiforge/assets")).resolve()
         rows = [row for row in read_rows(path) if role in ("panel", "xfund") or row["split"] == role]
         if not rows:
@@ -215,8 +251,10 @@ def main():
             "source_commit": provenance["source_commit"], "checkpoint_sha256": provenance["checkpoint_sha256"],
             "preprocessing": "EXIF transpose and RGB / 256 at native dimensions",
             "document_score": "official sigmoid detection head",
-            "attention": "original small attention, CPU scaled dot-product attention for larger tensors",
+            "attention": "original small attention, scaled dot-product attention for larger tensors",
             "torch": torch.__version__, "threads": args.threads, "documents": len(rows),
+            "device": torch.cuda.get_device_name(device) if device.type == "cuda" else "cpu",
+            "tf32": False, "cpu_fallback_sample_ids": sorted(set(model.fallbacks)),
         }, indent=2) + "\n", encoding="utf-8")
         evaluate_completed(args.output)
 

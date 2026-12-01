@@ -143,6 +143,10 @@ python -m research.receipt.trufor stage --manifest $manifestPath --root $assetsP
 python -m research.receipt.trufor collect --manifest $manifestPath --root $assetsPath --split validation --smoke --predictions artifacts/trufor-smoke-predictions --weights PATH_TO_TRUFOR_CHECKPOINT --output artifacts/trufor-smoke.csv
 ```
 
+### Full-cohort TruFor on a GPU (Colab)
+
+[`notebooks/trufor_full_colab.ipynb`](../notebooks/trufor_full_colab.ipynb) runs the full-cohort baseline on a Colab GPU. It rebuilds the contained splits from the official package and stops unless they match the recorded manifest hashes. It then stages the pinned source and weights with `python -m research.receipt.trufor_stage`, which checks every file against `results/trufor-upstream/provenance.json`, and scores with `python -m research.receipt.trufor_full --device cuda`. TF32 is disabled. An image that exhausts GPU memory is rescored on CPU and listed in the role's provenance. Without the private residual-42 score tables, the metrics report TruFor alone and omit the paired difference.
+
 For a full comparison, stage and collect each cohort without `--smoke`. Use the contained receipt manifest for `calibration`, `validation`, `test` and `shifted_test`. Use `artifacts/receipt-xfund-v1/manifest.csv` with the official v2 package root and `--split test` for the held-back forms. Pass the receipt calibration CSV and each scored cohort CSV to `research.receipt.metrics`. The adapter validates score ranges and EXIF-oriented raster geometry, retains the official document score and native 0.5-cutoff pixel IoU, and derives a matching highest tile from the official anomaly map. Include measured processing time only when separately recorded under comparable settings.
 
 For the native-resolution CPU panel, select and stage the same 40 genuine/edit pairs with:

@@ -358,7 +358,7 @@ const analysisLabels = {
 };
 const formatMetric = (value, digits = 3) => typeof value === "number" ? value.toFixed(digits) : "—";
 
-function resultTable(headers, rows) {
+function resultTable(headers, rows, label = headers[0] + " results") {
   const table = document.createElement("table");
   const head = table.createTHead().insertRow();
   for (const title of headers) {
@@ -374,6 +374,10 @@ function resultTable(headers, rows) {
   }
   const wrapper = document.createElement("div");
   wrapper.className = "metric-table";
+  // Narrow screens scroll the table sideways; make that reachable from the keyboard.
+  wrapper.tabIndex = 0;
+  wrapper.setAttribute("role", "region");
+  wrapper.setAttribute("aria-label", label);
   wrapper.append(table);
   return wrapper;
 }
@@ -438,7 +442,7 @@ function renderMetrics(section, key, report) {
     section.append(resultTable(["Condition", "Macro F1", "Manipulated recall", "Mask IoU"],
       [["Clean", report.clean], ...Object.entries(report.stress), ["Held-out edit operator", report.shifted]].map(([name, row]) => [
         name.replaceAll("_", " "), formatMetric(row.macro_f1), formatMetric(row.manipulated_recall), formatMetric(row.mean_mask_iou),
-      ])));
+      ]), "Robustness by condition"));
     if (report.shifted_failure_cases?.length) {
       section.append(resultTable(["Shifted index", "Expected", "Predicted", "Mask IoU"],
         report.shifted_failure_cases.map(row => [row.shifted_test_index, row.expected ? "Edited" : "Original",
@@ -465,7 +469,8 @@ function renderMetrics(section, key, report) {
   if (key === "calibration" && report.test_before && report.test_after) {
     section.append(resultTable(["Condition", "ECE", "Coverage", "Accepted error"],
       [["Clean, before", report.test_before], ["Clean, after", report.test_after], ["Shifted, after", report.shifted_after]]
-        .map(([name, row]) => [name, formatMetric(row.ece), formatMetric(row.selective?.coverage), formatMetric(row.selective?.error_rate)])));
+        .map(([name, row]) => [name, formatMetric(row.ece), formatMetric(row.selective?.coverage), formatMetric(row.selective?.error_rate)]),
+      "Calibration by condition"));
     const plots = document.createElement("div");
     plots.className = "plot-row";
     if (report.test_after.reliability?.length) plots.append(metricPlot("Clean-test reliability", "Mean predicted probability", "Observed edit fraction",
@@ -507,9 +512,15 @@ function research() {
   }
 }
 
+const pageTitles = { "/studio": "Forensic Studio", "/studio/single": "Forensic Studio", "/research": "Research explorer" };
 if (route === "/studio" || route === "/studio/single") studio();
 else if (route === "/research") research();
 else if (layouts[route]) {
   const [title, sections] = layouts[route];
   main.innerHTML = `<section class="copy"><h1>${title}</h1>${sections.map(([heading, content]) => `<h2>${heading}</h2><p>${content}</p>`).join("")}</section>`;
-} else homepage();
+} else if (route === "/") homepage();
+else {
+  main.innerHTML = `<section class="copy"><h1>Page not found</h1><p>There is no page at this address.</p><p><a href="/">Go to the ForgeryLens home page</a></p></section>`;
+}
+const pageTitle = pageTitles[route] || layouts[route]?.[0] || (route === "/" ? "" : "Page not found");
+if (pageTitle) document.title = `${pageTitle} · ForgeryLens`;

@@ -11,7 +11,14 @@ import editedThumb from './assets/edited-thumb.webp';
 import blurredThumb from './assets/blurred-thumb.webp';
 import { Button } from '@/components/ui/button';
 import { ReceiptViewer } from '@/components/receipt-viewer';
+import savedSamples from '@/data/sample-results.json';
 import { analyze, apiBase, decisionLabels, percent, replay, validateFile, type Analysis, type ReceiptResult, type Sample, type UploadProgress } from '@/lib/receipt-client';
+
+// The document score is the single highest-scoring tile. When that tile lies outside the edit,
+// the edited and original samples record the same score, which reads as a bug without context.
+const sameSavedScore = savedSamples.edited.result.calibrated_probability === savedSamples.original.result.calibrated_probability;
+const sameScoreNote = 'Edited and original share this score. The document score comes from the single highest-scoring ' +
+  'tile, which lies outside the edit in both images. Tiles over the edit did change, but none outscored it.';
 
 const samples = { edited: { image: edited, thumbnail: editedThumb, name: 'Edited' },
   original: { image: original, thumbnail: originalThumb, name: 'Original' },
@@ -20,7 +27,7 @@ type Selection = { kind: 'sample'; sample: Sample } | { kind: 'file'; file: File
 type State = { status: 'idle' | 'validating' } | { status: 'working'; progress: UploadProgress; slow: boolean } |
   { status: 'ready'; result: ReceiptResult } | { status: 'failed'; message: string };
 
-function Findings({ result, saved }: { result: Analysis; saved: boolean }) {
+function Findings({ result, saved, note }: { result: Analysis; saved: boolean; note?: string }) {
   const Icon = result.decision === 'inconclusive' ? CircleHelp : result.decision === 'prioritize_review' ? TriangleAlert : ListChecks;
   const probability = percent(result.calibrated_probability);
   return (
@@ -42,6 +49,7 @@ function Findings({ result, saved }: { result: Analysis; saved: boolean }) {
           <meter min={0} max={1} value={result.confidence} /></label>
       </div>
       <p>{result.advice}</p>
+      {note && <p className="finding-note">{note}</p>}
       <dl className="timing"><dt>{saved ? 'Recorded analysis time' : 'Analysis time'}</dt>
         <dd>{result.inference_ms.toFixed(2)} ms</dd></dl>
     </div>
@@ -218,7 +226,9 @@ export default function Demo() {
             </div>}
             {state.status === 'ready' && state.result.outcome === 'unsupported_input' &&
               <div className="outcome-message" data-state="unsupported"><h3>Unsupported input</h3><p>{state.result.advice}</p></div>}
-            {result && <Findings result={result} saved={mode === 'saved'} />}
+            {result && <Findings result={result} saved={mode === 'saved'}
+              note={mode === 'saved' && sameSavedScore && selection?.kind === 'sample' && selection.sample !== 'blurred'
+                ? sameScoreNote : undefined} />}
             {state.status === 'idle' && (selection
               ? mode === 'saved' ? <p>Preview only. Choose a fictional sample to see saved analysis.</p>
                 : <Button type="button" onClick={() => run(selection)}><ScanLine size={17} aria-hidden="true" /> Analyze receipt</Button>

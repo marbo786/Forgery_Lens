@@ -12,11 +12,13 @@ from uuid import uuid4
 
 import anyio
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.requests import ClientDisconnect
 
 from .contracts import Analysis, Prediction
@@ -230,6 +232,16 @@ def experiments(section: str):
         except (OSError, ValueError):
             pass
     return {"status": "pending", "artifact": None}
+
+
+@app.exception_handler(StarletteHTTPException)
+async def page_not_found(request: Request, error: StarletteHTTPException):
+    """Browsers get the site shell, which renders a not-found page; API clients keep JSON."""
+    if (error.status_code == 404 and request.method == "GET"
+            and "text/html" in request.headers.get("accept", "")
+            and not request.url.path.startswith(("/api/", "/assets/"))):
+        return FileResponse(PUBLIC / "index.html", status_code=404)
+    return await http_exception_handler(request, error)
 
 
 @app.get("/", include_in_schema=False)

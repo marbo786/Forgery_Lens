@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { ScrollProvider } from '@/components/scroll-provider';
@@ -20,10 +20,19 @@ const display = localFont({
   display: 'swap',
 });
 
+const title = 'ForgeryLens | Receipt review';
+const description = 'An AI341 research prototype for inspecting receipt images.';
+const preview = { url: '/og.png', width: 1200, height: 630, alt: 'ForgeryLens: a fictional receipt under a lens' };
+
 export const metadata: Metadata = {
-  title: 'ForgeryLens | Receipt review',
-  description: 'An AI341 research prototype for inspecting receipt images.',
+  metadataBase: new URL('https://patient-cake-9531.marboo786.workers.dev'),
+  title,
+  description,
+  openGraph: { type: 'website', siteName: 'ForgeryLens', title, description, images: [preview] },
+  twitter: { card: 'summary_large_image', title, description, images: [preview.url] },
 };
+
+export const viewport: Viewport = { themeColor: '#0C0C0B' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
