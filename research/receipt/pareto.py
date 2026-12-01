@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-from hashlib import sha256
 import json
 from math import ceil, isfinite
 from pathlib import Path

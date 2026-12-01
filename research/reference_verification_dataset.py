@@ -4,7 +4,6 @@ import csv
 import json
 from collections import Counter
 from hashlib import sha256
-from pathlib import Path
 
 import numpy as np
 from PIL import Image
