@@ -64,6 +64,15 @@ async def test_routes_and_assets(client):
     assert (await client.get("/missing")).status_code == 404
 
 
+async def test_unknown_pages_render_the_site_shell_for_browsers_only(client):
+    page = await client.get("/missing", headers={"Accept": "text/html"})
+    assert page.status_code == 404 and "ForgeryLens" in page.text and "<main" in page.text
+    for path in ("/missing", "/api/v1/missing", "/assets/missing.png"):
+        headers = {} if path == "/missing" else {"Accept": "text/html"}
+        response = await client.get(path, headers=headers)
+        assert response.status_code == 404 and response.json() == {"detail": "Not Found"}
+
+
 async def test_transport_accepts_validated_prediction(client):
     main.app.state.predictor = ContractFixture()
     response = await sample(client, png())
