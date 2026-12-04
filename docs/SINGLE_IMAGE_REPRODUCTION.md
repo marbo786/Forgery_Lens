@@ -121,7 +121,7 @@ Use `torch.hub.get_dir()` to locate the downloaded weights or set `TORCH_HOME` t
 | Software license | BSD 3-Clause for the TorchVision software. [License](https://github.com/pytorch/vision/blob/78839c2b06c83c6cfb5c4da692ffb331bbd4c4cc/LICENSE) |
 | Weight terms | An explicit license for this exact checkpoint could not be verified. TorchVision's documentation calls out possible separate or dataset-derived terms for pretrained models. ImageNet publishes terms of access for its database. [TorchVision pretrained-weights notice](https://docs.pytorch.org/vision/main/models.html#general-information-on-pre-trained-weights) · [ImageNet terms of access](https://www.image-net.org/download.php) |
 
-The project keeps the downloaded weights and receipt checkpoints local for course research and cites the official download. Public redistribution and deployment of these checkpoints are out of scope while the weight terms are unresolved.
+The project keeps the downloaded weights and receipt checkpoints local for course research and cites the official download. Public redistribution and deployment of these checkpoints are out of scope while the weight terms are unresolved. Weights trained on AIForge-Doc v2 also inherit its CC BY-NC-SA 4.0 terms. The SHA-256 of each private evidence file is in [`results/private-artifacts.sha256`](../results/private-artifacts.sha256).
 
 ## CPU environment smoke check
 

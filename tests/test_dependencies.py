@@ -52,3 +52,11 @@ def test_pyproject_dependencies_are_pinned_in_constraints():
                    if any("constraints.txt" in files for files in variants.values())}
     missing = sorted({normalize(re.split(r"[<>=!~;\[ ]", item, maxsplit=1)[0]) for item in declared} - constrained)
     assert not missing, f"pyproject.toml dependencies without a pin in constraints.txt: {missing}"
+
+
+def test_api_lock_matches_its_requirements():
+    def versions(name):
+        lines = (ROOT / "api" / name).read_text(encoding="utf-8").splitlines()
+        return {line.split()[0] for line in lines if "==" in line and not line.startswith("#")}
+
+    assert versions("requirements.txt") <= versions("requirements.lock")

@@ -22,7 +22,7 @@ from torchvision.models import mobilenet_v3_small
 
 from research.manifest import file_sha256
 from research.receipt import retrospective, study
-from research.receipt.model import MODES
+from research.receipt.model import MODES, train
 from research.receipt.protocol import freeze, verify_groups
 
 SIZE = (240, 180)
@@ -65,7 +65,8 @@ def write_pair(root, source, seed):
 
 @pytest.fixture(scope="module")
 def dataset(tmp_path_factory):
-    root = tmp_path_factory.mktemp("receipts")
+    root = tmp_path_factory.mktemp("receipts") / "images"
+    root.mkdir()
     splits = {"train": training_sources(), **{split: [f"{split}-{index}" for index in range(4)]
                                                for split in ("validation", "test", "shifted_test")}}
     rows = []
@@ -98,6 +99,20 @@ def test_protocol_assigns_calibration_and_keeps_groups_within_roles(dataset):
         roles = {(row["source_group"], row["split"]) for row in csv.DictReader(stream)}
     counts = {role: sum(1 for _, split in roles if split == role) for _, role in roles}
     assert counts == {"train": 6, "calibration": 3, "validation": 4, "test": 4, "shifted_test": 4}
+
+
+def test_training_repeats_exactly_from_its_seed(dataset):
+    args = dict(manifest=dataset.manifest, root=dataset.root, weights=dataset.weights, mode="residual",
+                fraction=1., epochs=1, threads=2, batch_size=8)
+    digests = []
+    for name, seed in (("first", 42), ("repeat", 42), ("other-seed", 17)):
+        output = dataset.work / f"seeded-{name}"
+        train(SimpleNamespace(**args, seed=seed, output=output))
+        fit = json.loads((output / "fit.json").read_text(encoding="utf-8"))
+        assert fit["deterministic_algorithms"]
+        weights = torch.load(output / "model.pt", weights_only=True)
+        digests.append(sha256(b"".join(value.numpy().tobytes() for value in weights.values())).hexdigest())
+    assert digests[0] == digests[1] != digests[2]
 
 
 def test_study_then_retrospective(dataset):

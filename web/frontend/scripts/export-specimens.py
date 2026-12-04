@@ -24,7 +24,7 @@ def main():
         samples[name] = {"sha256": sha256(content).hexdigest(), "result": result}
     output = root / "web/frontend/data/sample-results.json"
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(samples, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(samples, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\r\n")
 
 
 if __name__ == "__main__":

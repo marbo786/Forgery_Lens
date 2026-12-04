@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 REQUIRED = {
-    "api/__init__.py", "api/contracts.py", "api/imaging.py", "api/main.py", "api/requirements.txt", "api/signal.py",
+    "api/__init__.py", "api/contracts.py", "api/imaging.py", "api/main.py", "api/requirements.lock", "api/signal.py",
     "release/model.npz", "release/summary.json", "release/ablations.json",
     "release/calibration.json", "release/robustness.json",
 }

@@ -22,6 +22,7 @@ research = [
     "psutil",
     "pymupdf",
     "python-multipart",
+    "pyyaml",
     "scikit-learn",
     "torch",
     "torchvision",

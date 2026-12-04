@@ -1,6 +1,6 @@
 export type Limit = { observed: number | null; target: number };
 export type ResultsData = {
-  sources: Record<string, { path: string; sha256: string }>;
+  sources: Record<string, { path: string; sha256?: string }>;
   cohorts: { name: string; auroc: number; macro_f1: number; ece: number; documents: number }[];
   reliability: { bin: number; count: number; mean_probability: number; observed_fraction: number }[];
   constant_reliability: ResultsData['reliability'];
