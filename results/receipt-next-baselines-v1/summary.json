@@ -1,0 +1,828 @@
+{
+  "compression_audit": {
+    "formats": {
+      "cord/genuine/PNG": 723,
+      "cord/manipulated/PNG": 723,
+      "sroie/genuine/PNG": 207,
+      "sroie/manipulated/PNG": 207
+    },
+    "jpeg_pairs": 0,
+    "jpeg_pairs_with_table_mismatch": 0,
+    "pairs_with_format_mismatch": 0
+  },
+  "documents": 1860,
+  "folds": 5,
+  "mean_fold_auroc_95": {
+    "dct": [
+      0.5141939260067976,
+      0.521991247887687
+    ],
+    "ela": [
+      0.5082823770881394,
+      0.5225435775118233
+    ],
+    "residual-17": [
+      0.5161800590900741,
+      0.5252117011400663
+    ],
+    "residual-42": [
+      0.5082615670981784,
+      0.5148572014239826
+    ],
+    "residual-71": [
+      0.5205278226601157,
+      0.5300095405078696
+    ]
+  },
+  "mean_fold_metrics": {
+    "dct": {
+      "ap": 0.5147598278674284,
+      "auroc": 0.5171522719389525,
+      "fpr_01": 0.008602150537634409,
+      "fpr_05": 0.058064516129032254,
+      "pauc_05": 0.499998517688424,
+      "recall_01": 0.007526881720430109,
+      "recall_05": 0.06236559139784945
+    },
+    "ela": {
+      "ap": 0.5112231933317078,
+      "auroc": 0.5145161290322581,
+      "fpr_01": 0.01935483870967742,
+      "fpr_05": 0.05698924731182796,
+      "pauc_05": 0.5004017064370863,
+      "recall_01": 0.01827956989247312,
+      "recall_05": 0.05376344086021505
+    },
+    "residual-17": {
+      "ap": 0.51853357100533,
+      "auroc": 0.5199473927621691,
+      "fpr_01": 0.011827956989247313,
+      "fpr_05": 0.061290322580645165,
+      "pauc_05": 0.5025356421818441,
+      "recall_01": 0.011827956989247313,
+      "recall_05": 0.07204301075268818
+    },
+    "residual-42": {
+      "ap": 0.509441517496944,
+      "auroc": 0.5111689212625736,
+      "fpr_01": 0.010752688172043012,
+      "fpr_05": 0.04946236559139785,
+      "pauc_05": 0.5007951119293471,
+      "recall_01": 0.010752688172043012,
+      "recall_05": 0.05053763440860215
+    },
+    "residual-71": {
+      "ap": 0.5197270131386486,
+      "auroc": 0.5249190657879523,
+      "fpr_01": 0.010752688172043012,
+      "fpr_05": 0.03870967741935484,
+      "pauc_05": 0.5022477772737919,
+      "recall_01": 0.011827956989247313,
+      "recall_05": 0.04408602150537634
+    }
+  },
+  "mean_residual_seed_metrics": {
+    "ap": 0.5159007005469741,
+    "auroc": 0.518678459937565,
+    "fpr_01": 0.011111111111111113,
+    "fpr_05": 0.049820788530465954,
+    "pauc_05": 0.5018595104616611,
+    "recall_01": 0.011469534050179211,
+    "recall_05": 0.05555555555555556
+  },
+  "paired_auroc_delta_vs_mean_residual": {
+    "dct": {
+      "ci95": [
+        -0.0063129035751860515,
+        0.003892874096991453
+      ],
+      "delta": -0.0015261879986124827
+    },
+    "ela": {
+      "ci95": [
+        -0.012226315430403218,
+        0.0039599472236461885
+      ],
+      "delta": -0.004162330905306932
+    }
+  },
+  "per_fold": {
+    "outer-1": {
+      "dct": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5134624542604127,
+          "auroc": 0.5158688865764828,
+          "fpr_01": 0.016129032258064516,
+          "fpr_05": 0.13440860215053763,
+          "pauc_05": 0.5001348903534127,
+          "recall_01": 0.016129032258064516,
+          "recall_05": 0.14516129032258066
+        },
+        "seal": {
+          "lock_sha256": "2ec9b72da1252838786efbba0e7099c70c4416189a526243f5baf41cde46161d",
+          "predictions_sha256": "e61b45de4737b984aea337b5816b79378717e8f8be43510db9b7f5888ae3670d",
+          "seal_sha256": "d0bb2c177182cb9fe30896d9b86d2dade6e7836808b5d342abc224d15bbe6c12",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 0.12174515637310708,
+          "0.05": 0.04781899969149715,
+          "0.1": 0.03782701580872663
+        }
+      },
+      "ela": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5165083098444454,
+          "auroc": 0.5182680078621806,
+          "fpr_01": 0.016129032258064516,
+          "fpr_05": 0.05913978494623656,
+          "pauc_05": 0.49983842803821993,
+          "recall_01": 0.016129032258064516,
+          "recall_05": 0.05913978494623656
+        },
+        "seal": {
+          "lock_sha256": "a25ee9afe12c2c8fdb93d7fa3c19d51f6cc467296d75e3377d9119f40a35be64",
+          "predictions_sha256": "7aa34fec76bab144932d17d3cc16b84513ed33969a65c84646ba0ccd6ab95012",
+          "seal_sha256": "8356df923554be13f563b20c4e7928dbcd288389989ee4feb4c5c3a28a4c78ca",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 0.18596324313692092,
+          "0.05": 0.09729477385082391,
+          "0.1": 0.057935693980522646
+        }
+      },
+      "residual-17": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5089393748281016,
+          "auroc": 0.5130072840790844,
+          "fpr_01": 0.026881720430107527,
+          "fpr_05": 0.08602150537634409,
+          "pauc_05": 0.5017061406239346,
+          "recall_01": 0.021505376344086023,
+          "recall_05": 0.08602150537634409
+        },
+        "seal": {
+          "lock_sha256": "3a94c17015ce55b17667b080e06324b9de7998ede5eae6b35e3dc37ad27d745b",
+          "predictions_sha256": "28bd6e68a05e78ffbb272f66db726e17696021cb9aa9b06d35a199f207505e69",
+          "seal_sha256": "29abf4eaa0ad57727a0a6f256979edf742fe2d88e49dd5e71d0d901d6333b4fd",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 1.2075754404067993,
+          "0.05": 1.112195611000061,
+          "0.1": 1.0199557542800903
+        }
+      },
+      "residual-42": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5082457066546897,
+          "auroc": 0.5102034917331484,
+          "fpr_01": 0.010752688172043012,
+          "fpr_05": 0.05913978494623656,
+          "pauc_05": 0.5015712502705219,
+          "recall_01": 0.010752688172043012,
+          "recall_05": 0.06451612903225806
+        },
+        "seal": {
+          "lock_sha256": "0f317c232abaf7f097704d02fda9458b726ed406f15d5c0307815495340e5274",
+          "predictions_sha256": "d947abc4d7e0327dbdea11a053fcc556620d4c9aca201a39ccfedffc37d3e279",
+          "seal_sha256": "cb4deacad5b53a8fa50dda5a422d381753b93c726420b35e476037d455738530",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 2.0722057819366455,
+          "0.05": 1.6772691011428833,
+          "0.1": 1.5790950059890747
+        }
+      },
+      "residual-71": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.514342786513146,
+          "auroc": 0.5240201179327091,
+          "fpr_01": 0.0,
+          "fpr_05": 0.03763440860215054,
+          "pauc_05": 0.5001348903534127,
+          "recall_01": 0.0,
+          "recall_05": 0.03763440860215054
+        },
+        "seal": {
+          "lock_sha256": "8044fa9632da205234123db3bfae11e80b482990eaadeead539b30b21828f561",
+          "predictions_sha256": "8532b3ad8f6d2de01cc555dbf588f7e8cefa30f9b1920d69e223f37aded3cc43",
+          "seal_sha256": "37efca28da9f68bd3575b35264f5906cd693f5579554ce7f5622b979e18f5810",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 2.316465377807617,
+          "0.05": 1.8217989206314087,
+          "0.1": 1.5956257581710815
+        }
+      }
+    },
+    "outer-2": {
+      "dct": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5150108313590305,
+          "auroc": 0.516649323621228,
+          "fpr_01": 0.0,
+          "fpr_05": 0.03225806451612903,
+          "pauc_05": 0.5025065888749551,
+          "recall_01": 0.0,
+          "recall_05": 0.043010752688172046
+        },
+        "seal": {
+          "lock_sha256": "9c46a331f650279fedd1e6f1042977805c9da4a86ee51f1176f34fb8e101c346",
+          "predictions_sha256": "ad0a5584a689816319917bbea7c8ab52a2a111a8cc1b745a0f1c31cdcdd5b562",
+          "seal_sha256": "910a24af977563634d811826091cd0dd91b9269e0d1b4a27f10476553ce1042b",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 0.5397728507924584,
+          "0.05": 0.09934991861333194,
+          "0.1": 0.06377593217616244
+        }
+      },
+      "ela": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5061166936971726,
+          "auroc": 0.507457509538675,
+          "fpr_01": 0.005376344086021506,
+          "fpr_05": 0.08602150537634409,
+          "pauc_05": 0.500905692372914,
+          "recall_01": 0.0,
+          "recall_05": 0.08064516129032258
+        },
+        "seal": {
+          "lock_sha256": "93b7554ce487ab0e3a17bf879c66f5b28c489b850d3719c8498b4d300ccdc7d2",
+          "predictions_sha256": "469efddc933e3e20466d5da3612e1507c485247cce515b771aa034838ca36b9a",
+          "seal_sha256": "8001486b8a0e3efdd64b9e8bbb9db4013690f93e920c537b47017f856cf0125c",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 0.4907641930909384,
+          "0.05": 0.12522056933554152,
+          "0.1": 0.07705767062823866
+        }
+      },
+      "residual-17": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5191784736347351,
+          "auroc": 0.5227193895248006,
+          "fpr_01": 0.010752688172043012,
+          "fpr_05": 0.0913978494623656,
+          "pauc_05": 0.5013044341868483,
+          "recall_01": 0.010752688172043012,
+          "recall_05": 0.10752688172043011
+        },
+        "seal": {
+          "lock_sha256": "cfd6cdf92b3caa6d1aa467f372e9c8ceaf71d9c72eeef0a5e11896ee0b351aed",
+          "predictions_sha256": "c848b4435f1b6d23f41b4e59c392a80a7624460000560310a4a15b6a53a4bb03",
+          "seal_sha256": "03075d4b1b005c97ebd2b764a31aa36e174308df1238f614da0382d7f55c944c",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 1.5197092294692993,
+          "0.05": 1.268558144569397,
+          "0.1": 1.16574227809906
+        }
+      },
+      "residual-42": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5105588246115058,
+          "auroc": 0.511330789686669,
+          "fpr_01": 0.016129032258064516,
+          "fpr_05": 0.05913978494623656,
+          "pauc_05": 0.49934778290657583,
+          "recall_01": 0.016129032258064516,
+          "recall_05": 0.05913978494623656
+        },
+        "seal": {
+          "lock_sha256": "2b3cb1557847fb3bc4e082337590cca47111de7961983f99fa113c0945a2cf62",
+          "predictions_sha256": "9636a16ebe244311353982b2a86487d544cf222a52e244d92d47d235d11d6079",
+          "seal_sha256": "bb024370ff779c0ade991b85b511e19e23e4fac75aa6dff23f15f0d66e3f029c",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 1.797747015953064,
+          "0.05": 1.5952211618423462,
+          "0.1": 1.4564639329910278
+        }
+      },
+      "residual-71": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5152293490903066,
+          "auroc": 0.5223580760781593,
+          "fpr_01": 0.043010752688172046,
+          "fpr_05": 0.06451612903225806,
+          "pauc_05": 0.5014986170032997,
+          "recall_01": 0.04838709677419355,
+          "recall_05": 0.06989247311827956
+        },
+        "seal": {
+          "lock_sha256": "219fe0e0ca759d5488892147485ac78512502e8a72d2a10af6eaceacfa0683f4",
+          "predictions_sha256": "8132de3d7b4f507b4f3c6203188c8a204f0b08d89e410c249c70e76c2c2e814b",
+          "seal_sha256": "4196293e2b5ba49c36d2a6dd228125d9f241d7683710beb1fb4ee7284154f4a0",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 1.9341033697128296,
+          "0.05": 1.7235199213027954,
+          "0.1": 1.5340021848678589
+        }
+      }
+    },
+    "outer-3": {
+      "dct": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5088829305961027,
+          "auroc": 0.5122846571858019,
+          "fpr_01": 0.005376344086021506,
+          "fpr_05": 0.03225806451612903,
+          "pauc_05": 0.4992751496393536,
+          "recall_01": 0.005376344086021506,
+          "recall_05": 0.03225806451612903
+        },
+        "seal": {
+          "lock_sha256": "4b2ffc3a676bb63a0ca447b5b65fd1d336a0c9101f7a50ae24efc97885257dc2",
+          "predictions_sha256": "ab1e4498f05a1d71bf37197be61b2eee8120817b3304038a75af897fce265926",
+          "seal_sha256": "9a721cba7a5a61e9ec2c9c2431a9291c7d45fe8d4aa9a7cb569bdb5ba0499b97",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 0.28404003348344764,
+          "0.05": 0.1263338549461604,
+          "0.1": 0.08912917778095245
+        }
+      },
+      "ela": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5068948907082533,
+          "auroc": 0.508324661810614,
+          "fpr_01": 0.010752688172043012,
+          "fpr_05": 0.03225806451612903,
+          "pauc_05": 0.501113215993549,
+          "recall_01": 0.010752688172043012,
+          "recall_05": 0.03225806451612903
+        },
+        "seal": {
+          "lock_sha256": "57e199700df6354e7a892d569ea546f0b84f212f6c69ab0f80622854f0620d1d",
+          "predictions_sha256": "92a30605eb0ab39ff0d87093484a3e3960872d574664decce89d9fb334d3f5fe",
+          "seal_sha256": "fc48972a7b22ce0f75783209f5cbc2f0aaac6dce37b70fc419380fcb5e569db7",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 0.1380936606846392,
+          "0.05": 0.09884254156446146,
+          "0.1": 0.0789296336024791
+        }
+      },
+      "residual-17": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5174260892619859,
+          "auroc": 0.5226471268354723,
+          "fpr_01": 0.0,
+          "fpr_05": 0.03763440860215054,
+          "pauc_05": 0.5011725084565876,
+          "recall_01": 0.0,
+          "recall_05": 0.043010752688172046
+        },
+        "seal": {
+          "lock_sha256": "7aa03fa07bf5dff8b9f6025d153d0f9407f1251c5d928e5e4c5c98a8a7f08561",
+          "predictions_sha256": "2b562a08294c698f07c930725809ebe9a6169091a5d5590e5a51ab2850eb0103",
+          "seal_sha256": "4dbff470ef9242deb7e42031201c9ff7a0fd659e58d4d183b32374c78297464e",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 1.8427807092666626,
+          "0.05": 1.4858592748641968,
+          "0.1": 1.4259134531021118
+        }
+      },
+      "residual-42": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5073237930273902,
+          "auroc": 0.5145681581685744,
+          "fpr_01": 0.016129032258064516,
+          "fpr_05": 0.021505376344086023,
+          "pauc_05": 0.5004609989001249,
+          "recall_01": 0.016129032258064516,
+          "recall_05": 0.021505376344086023
+        },
+        "seal": {
+          "lock_sha256": "cfdca5be3b80d452b3af86da977163af22508d75d2ef31f32764a15fb515f4e0",
+          "predictions_sha256": "a015831b9041f7902780435517fa78bfd58920c22cd7d80e0f6326c9fa625394",
+          "seal_sha256": "8592badb1627986cbe80e5e1a8df9e99eabf2e8a10211c128da3c9cca1367959",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 2.1071250438690186,
+          "0.05": 2.004122257232666,
+          "0.1": 1.7765432596206665
+        }
+      },
+      "residual-71": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5217178156433323,
+          "auroc": 0.5260145681581686,
+          "fpr_01": 0.0,
+          "fpr_05": 0.005376344086021506,
+          "pauc_05": 0.5013637266498869,
+          "recall_01": 0.0,
+          "recall_05": 0.005376344086021506
+        },
+        "seal": {
+          "lock_sha256": "c68155974c4dac57254103e62c48e51d9ec5d1f8bcc04c2fb792473184f0385f",
+          "predictions_sha256": "399c510283c94b82cfb9af85296cbcd865f4d8b1201b8ea8573f3718fbd762b1",
+          "seal_sha256": "cd0e0923e7d36ea2e475d744a8af89b6c7a7dbe80f0e91249eb06f46a3d61bc0",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 2.471919059753418,
+          "0.05": 1.8932193517684937,
+          "0.1": 1.6635345220565796
+        }
+      }
+    },
+    "outer-4": {
+      "dct": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5163736834994279,
+          "auroc": 0.5170828997571973,
+          "fpr_01": 0.005376344086021506,
+          "fpr_05": 0.05913978494623656,
+          "pauc_05": 0.49865257877744873,
+          "recall_01": 0.005376344086021506,
+          "recall_05": 0.05913978494623656
+        },
+        "seal": {
+          "lock_sha256": "92bfb8044d34f40e5f45835232b59e61bf298b6005b9aa311d345eb5adbe8b0c",
+          "predictions_sha256": "f7293f9649f0e302d30fa35581914f7d572ae50dc91ebc0899f2560ca827f119",
+          "seal_sha256": "de7a11981e1d0732690982eefd1419c4a85ee586894d300d3c7a168e8c6710a9",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 0.14665447532217948,
+          "0.05": 0.08469395729477931,
+          "0.1": 0.05898598843490394
+        }
+      },
+      "ela": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5110477416638595,
+          "auroc": 0.5177477164990172,
+          "fpr_01": 0.010752688172043012,
+          "fpr_05": 0.026881720430107527,
+          "pauc_05": 0.49874151747200657,
+          "recall_01": 0.010752688172043012,
+          "recall_05": 0.016129032258064516
+        },
+        "seal": {
+          "lock_sha256": "684d0140b1195438698f65dd7adc3fbb4d36dd63160f304439c3834e3233318c",
+          "predictions_sha256": "1e0289d1ee6e793409d3c247e007edcb5d1bb8429a2551974668d6f7f78576d7",
+          "seal_sha256": "caae97e04ecce60225ab05923ecdff3cd1e7c4898b0aa0eb4ae7737e6916f50e",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 0.20106010600110405,
+          "0.05": 0.1352311013573287,
+          "0.1": 0.10259891323001011
+        }
+      },
+      "residual-17": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5260898602897712,
+          "auroc": 0.5219244999421898,
+          "fpr_01": 0.021505376344086023,
+          "fpr_05": 0.07526881720430108,
+          "pauc_05": 0.504611471312824,
+          "recall_01": 0.026881720430107527,
+          "recall_05": 0.10215053763440861
+        },
+        "seal": {
+          "lock_sha256": "f5e4e42d6e1483b0b66903a99260cafdec5572c593f4586e3ac657be8a295be7",
+          "predictions_sha256": "a5d59cd221eb2fce7db5b54e68e6e25f32a8a73ee1097005dcb328d20f8cf008",
+          "seal_sha256": "65cb51d77460cf21c2218f7b6ad5006b72c398b17c879450d001d5b82ec0fc8d",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 1.474866509437561,
+          "0.05": 1.3130470514297485,
+          "0.1": 1.2279659509658813
+        }
+      },
+      "residual-42": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5163657491180278,
+          "auroc": 0.513267429760666,
+          "fpr_01": 0.0,
+          "fpr_05": 0.05913978494623656,
+          "pauc_05": 0.5021641749009075,
+          "recall_01": 0.0,
+          "recall_05": 0.05913978494623656
+        },
+        "seal": {
+          "lock_sha256": "6c84b4f80d3fd6d72a773bc9af4d3ea4e1d69c6e52699f1163c1fd31df47c43c",
+          "predictions_sha256": "ee894ebb99b697314c20f324beb7f643cf8c83465ead2eabd8a35e3f4e99285f",
+          "seal_sha256": "5e975d0b526cf008eb249ac1b05ab46e2de7a702f18a1194b864565393eda03c",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 2.5576093196868896,
+          "0.05": 1.767425537109375,
+          "0.1": 1.5955623388290405
+        }
+      },
+      "residual-71": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5243851775656501,
+          "auroc": 0.5254220141056769,
+          "fpr_01": 0.005376344086021506,
+          "fpr_05": 0.016129032258064516,
+          "pauc_05": 0.5037650714029486,
+          "recall_01": 0.005376344086021506,
+          "recall_05": 0.021505376344086023
+        },
+        "seal": {
+          "lock_sha256": "cbaf0067202e84b8fa9ce14dfbcc398403e028b3f0c54171da60169bdf7e1ccd",
+          "predictions_sha256": "ef3dbb2f0d033a2ce51357ce5c52da2fc9dcf90858ff9a2f8213bff6e9d4aeae",
+          "seal_sha256": "0a978edd9f769aaf9e1ab1d2f0f6d8d6dd4d26eb18b3b18110a5b9cf0fca59bc",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 2.2411792278289795,
+          "0.05": 2.029808521270752,
+          "0.1": 1.579653263092041
+        }
+      }
+    },
+    "outer-5": {
+      "dct": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5200692396221684,
+          "auroc": 0.5238755925540525,
+          "fpr_01": 0.016129032258064516,
+          "fpr_05": 0.03225806451612903,
+          "pauc_05": 0.49942338079695,
+          "recall_01": 0.010752688172043012,
+          "recall_05": 0.03225806451612903
+        },
+        "seal": {
+          "lock_sha256": "160c8b38a96dfbcd8db86de9e6cd988ae64998b4411ecece98b2787ff3e77ff5",
+          "predictions_sha256": "86b9d7a1255a48c9bceb128c250c4f20838cb5980acc8263751dcd5cf09eb19c",
+          "seal_sha256": "453770c1b624bcb063cde8386bd7d904f222a6bef138f69035f6973ef75ca2dd",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 0.09777393520030912,
+          "0.05": 0.08175561966316171,
+          "0.1": 0.03594407068406461
+        }
+      },
+      "ela": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5155483307448081,
+          "auroc": 0.5207827494508036,
+          "fpr_01": 0.053763440860215055,
+          "fpr_05": 0.08064516129032258,
+          "pauc_05": 0.5014096783087418,
+          "recall_01": 0.053763440860215055,
+          "recall_05": 0.08064516129032258
+        },
+        "seal": {
+          "lock_sha256": "51238182c11f58e87bbcfa9e46a402aa3b74da17a56744648aeeb3b51277bd00",
+          "predictions_sha256": "dbdade3007d3707ff36ee34f50422319bf2e378156b3f6ee2438ff9e88393081",
+          "seal_sha256": "fb151b1e88d4a421c06df53653c38d575d28878b822c9c19223b7d797a3143d3",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 0.14898369543402223,
+          "0.05": 0.11319466273176976,
+          "0.1": 0.07722165805682481
+        }
+      },
+      "residual-17": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5210340570120566,
+          "auroc": 0.5194386634292982,
+          "fpr_01": 0.0,
+          "fpr_05": 0.016129032258064516,
+          "pauc_05": 0.5038836563290258,
+          "recall_01": 0.0,
+          "recall_05": 0.021505376344086023
+        },
+        "seal": {
+          "lock_sha256": "bada50f46858fc340fb993b93d0faad5743fab2940022103ea4f635e856a37fe",
+          "predictions_sha256": "93acdca24b95c2a3f0b6e5068c03dd6eca55e07b548a49f066cf39773f062aed",
+          "seal_sha256": "15cf024bee96ae28fa8d14781c11f7c2d9f8ae00476ac6970ad47f149b93fbb3",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 1.8387680053710938,
+          "0.05": 1.6708842515945435,
+          "0.1": 1.5180972814559937
+        }
+      },
+      "residual-42": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.5047135140731069,
+          "auroc": 0.5064747369638108,
+          "fpr_01": 0.010752688172043012,
+          "fpr_05": 0.04838709677419355,
+          "pauc_05": 0.5004313526686055,
+          "recall_01": 0.010752688172043012,
+          "recall_05": 0.04838709677419355
+        },
+        "seal": {
+          "lock_sha256": "f6e696104c5c0602aa4ebd447305f1f9f834ca8c67309e2d3259452f9f038a23",
+          "predictions_sha256": "fc5f4f653f8d9ea968acc5f0c561bf281f0cd313382a0e19bfa36a022e4d5f7b",
+          "seal_sha256": "cf391e19eb629b011b211cdcfa3db63c470e9a73e79090348c7e6eab1ea35116",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 1.7317391633987427,
+          "0.05": 1.5612367391586304,
+          "0.1": 1.4285588264465332
+        }
+      },
+      "residual-71": {
+        "calibration_genuine_documents": 93,
+        "evaluation_genuine_documents": 186,
+        "metrics": {
+          "ap": 0.522959936880808,
+          "auroc": 0.526780552665048,
+          "fpr_01": 0.005376344086021506,
+          "fpr_05": 0.06989247311827956,
+          "pauc_05": 0.5044765809594114,
+          "recall_01": 0.005376344086021506,
+          "recall_05": 0.08602150537634409
+        },
+        "seal": {
+          "lock_sha256": "1ed4c3e8ad0dfbe81bb59f1f9cfc46f8b226bbf50b65fb55ceb76f4c5370770f",
+          "predictions_sha256": "c863d0882c751aaae44744c7014f7bba6c068bb794f37bf929c72fa356756624",
+          "seal_sha256": "6e819ab4f3f8c194a7793cf36495b844e6daea9cb4dc6af23a6fd2f3e4240f20",
+          "statuses": {
+            "failed": 0,
+            "ok": 372,
+            "unsupported": 0
+          }
+        },
+        "thresholds": {
+          "0.01": 2.0252504348754883,
+          "0.05": 1.5331106185913086,
+          "0.1": 1.4070407152175903
+        }
+      }
+    }
+  },
+  "residual_mean_auroc_95": [
+    0.515919171594383,
+    0.5223414076733357
+  ],
+  "residual_seed_sd_of_mean_fold_auroc": 0.006962345976911712,
+  "scope": "historical development cross-validation",
+  "wall_seconds": 2896.745907100034
+}

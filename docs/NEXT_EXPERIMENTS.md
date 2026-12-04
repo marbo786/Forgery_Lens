@@ -1,0 +1,97 @@
+# Phase 5 proposal — receipt edit detection
+
+**Status:** Plan approved. The fold audit and [matched development baselines](#matched-development-baselines) are complete. The [native TruFor pilot](#native-trufor-timing-pilot) calls for a revised compute budget before full scoring. The new model families, generator shifts, and expanded stress evaluation await their run approvals. The [current model card](MODEL_CARD.md), [course requirements](REQUIREMENTS.md), and [independent audit](SINGLE_IMAGE_INDEPENDENT_AUDIT.md) are the starting evidence.
+
+## Data roles and exposure
+
+Audit all 2,617 byte-deduplicated AIForge-Doc v2 receipt pairs. Reuse the existing connected-source groups, check exact and decoded hashes across roles, and keep each original, edit, recapture, and derived image in one lineage. The current containment audit yields the following provisional roster. [Saved containment audit](../results/receipt-protocol-v1-contained/audit.json)
+
+| Cohort | Paired inputs | Proposed role |
+| --- | ---: | --- |
+| Historical CORD/SROIE train, calibration, and development | 930 | Five-fold cross-validation by lineage, with calibration and candidate selection inside each outer training partition |
+| Historical CORD/SROIE test | 221 | Reserved for scoring after the final lock. Previously inspected, so report as retrospective. |
+| Historical WildReceipt | 1,336 | Reserved corpus-shift evaluation. Previously inspected. |
+| AIForge-Doc v2 quarantined receipt pairs | 130 | Exclude from fitting and evaluation under the current audit |
+| Previously excluded XFUND forms | 418 | Reserved category-and-corpus shift. Previously inspected. [Form audit](../results/receipt-xfund-v1/audit.json) |
+| Fresh rights-cleared receipts | Pending | Untouched, source-disjoint confirmation after the final lock |
+
+Putting all 2,617 receipt pairs into the training folds would reuse WildReceipt, the reserved test, and quarantined lineages. The proposed split uses all pairs for the eligibility audit and only the eligible development pairs for cross-validation. Fresh confirmation depends on authorized sources and completed overlap review. Until then, report retrospective comparisons and keep the fresh-test status pending. [Fresh-cohort intake protocol](FRESH_SHIFT_EVALUATION.md)
+
+Assign outer folds by group with corpus and label balance, freeze the assignments and seed list before training, and use inner group splits for early stopping, hyperparameters, and calibration. Each outer fold emits predictions once. Use development results to fix the final recipe and a separate development calibration partition for the final refit. Publish aggregate counts and hashes while keeping the identity crosswalk private.
+
+## Experiments and order
+
+1. **Establish comparable controls.** Replay the frozen residual detector on the existing eligible historical cohorts using verified saved outputs when available. For cross-validation, refit its original recipe on the same allowable folds used by the new candidates. Add a bounded discrete cosine transform (DCT) block-statistics and error level analysis (ELA) baseline with fold-local preprocessing and regularized logistic regression. Audit JPEG history and corpus confounding. Label baselines without valid pixel predictions as document-only.
+2. **Complete the native TruFor comparison.** Inventory existing scores and completion records with read-only access after approval. Verify the official checkpoint and preprocessing, one completed prediction per eligible input, matching manifests, and a complete calibration role. Resume missing scores into a new private run directory if needed. Compare TruFor's official document score, native mask, and resource cost on the full eligible historical roles. Predeclare how failures affect coverage and report comparisons on the shared successfully scored subset alongside coverage on the whole cohort. Treat the size-capped panel as pilot evidence. Report upstream pretraining overlap as unknown where it cannot be audited. [TruFor paper](https://openaccess.thecvf.com/content/CVPR2023/html/Guillaro_TruFor_Leveraging_All-Round_Clues_for_Trustworthy_Image_Forgery_Detection_and_CVPR_2023_paper.html) · [Tracked recalculation](../results/receipt-verification-v1/recomputed.json)
+3. **Train a whole-receipt multiple-instance learning model.** Use the same tiling at train and inference time. Build negative bags from complete genuine receipts and add matched untouched regions as hard negatives in the training folds. Use masks only for training supervision. Compare top-k pooling with the existing pooling rule on identical folds. Tune k, tile budget, and hard-negative sampling on inner splits. Record per-seed variation and CPU cost alongside paired differences.
+4. **Train a mask-supervised segmenter.** Pilot a compact U-Net and a MobileNet-UNet using genuine zero masks and aligned edit masks on eligible training pairs. Freeze raster transforms, loss, inference stitching, and the mask cutoff using development only. Use the maximum pixel score for document ranking. Report pixel IoU and F1 by edit size, and report false-positive mask area on genuine receipts. Choose the lighter architecture for the full fold matrix unless inner development shows a clear advantage for the larger one.
+5. **Add a controlled generator shift.** On authorized CORD, SROIE, and WildReceipt inputs, create paired localized edits and aligned masks. Log generator version, seed, source hash and lineage, target region, and the postprocessing applied to both versions. Keep original and edited export settings matched, and include sham re-encodes to detect export shortcuts. Synthetic CORD/SROIE training examples come only from the current training partition. Synthetic WildReceipt inputs remain a separate evaluation stratum and contribute zero training or calibration inputs. This measures generator transfer within named corpora. Reserve claims about physical acquisition for separately collected evidence. [AIForge-Doc v2 dataset and license](https://huggingface.co/datasets/Scam-AI/AIForge-Doc-v2#licence)
+6. **Run a larger paired stress evaluation.** Predeclare at least 200 eligible pairs from the reserved evaluation population, favor distinct lineages, and record both the pair and group counts. Apply the same seeded transformations to both pair members and transform masks in the same coordinate frame. Freeze condition severities and the rule for occluded edits before scoring. Report clean-to-condition deltas, failed inputs, and cohort-specific outcomes at the original locked thresholds.
+
+## Calibration and decisions
+
+- Fit thresholds using genuine examples from the reserved calibration role. Report recall and achieved FPR at nominal 1% and 5% targets, with score ties, denominator sizes, and threshold resolution. Report AUROC, AP, and standardized pAUC up to 5% FPR. Keep an evaluation-set ROC interpolation clearly separate from the frozen operating point.
+- Use paired source-group bootstrap intervals for method comparisons and clean-to-stress differences. Report uncertainty from fitting separately across seeds. Include a sensitivity analysis that resamples calibration groups and refits cutoffs, especially in the low-FPR tail.
+- Compare a pooled threshold with domain thresholds only where labeled development-side calibration exists for that domain and its lineage is disjoint from evaluation. Otherwise apply the locked pooled threshold and report transfer. A split-conformal genuine-score cutoff is an exploratory baseline. Its operating guarantee depends on exchangeability, so assess realized FPR under shift instead of assuming the guarantee transfers.
+- Write the final lock before scoring reserved cohorts. Record the manifest and cohort hashes, exclusions, checkpoint and calibration hashes, code revision, preprocessing, thresholds, seeds, and failure policy. Separate inference from evaluation so predictions are saved before labels or masks are opened. The current TruFor runner reads masks while scoring, so this separation is part of the implementation gate for fresh confirmation. Report queue workload, edit recall including deferrals, false flags, and CPU latency against the [existing requirements](REQUIREMENTS.md).
+- If rankings stay near chance and operating points still miss review targets, update the README, model card, and research report as a negative-results study backed by verified evidence. If confidence intervals are wide, describe the uncertainty. If a candidate improves ranking, report that gain separately from any claim about operational readiness.
+
+## Expected cost and approval gates
+
+Ranges below are planning estimates for the existing Windows CPU. Re-estimate elapsed time, peak RAM, and output size after pilots. The saved residual fit and latency records are useful checks on the current environment, while whole-receipt and segmentation workloads need fresh timing. [Saved residual fit](../results/receipt-study-v1/residual-42/fit.json) · [Saved CPU benchmark](../results/receipt-pareto-v1/summary.json)
+
+| Work block | Estimated CPU wall time | Resource or decision gate |
+| --- | ---: | --- |
+| Manifest audit, fold lock, and small local timing checks | 5–10 min for a smoke run, then 15–60 min for a full audit | Measure alias checking and disk use before expanding |
+| DCT/ELA and matched residual controls | 1–4 h | Cache feature summaries rather than transformed copies |
+| Native full-cohort TruFor | Roughly 9.5 h of inference at the historical panel median, before full-resolution overhead | The scale estimate is 4,640 historical images × about 7.35 seconds per image. The panel used size caps and the full run may take longer. Confirm completed rows and time a resolution-stratified pilot before booking the remaining CPU time. [Independent audit](SINGLE_IMAGE_INDEPENDENT_AUDIT.md) |
+| Whole-receipt MIL and dense-mask models | 4–16 h per candidate for the fold matrix as an initial budget | Run small fold pilots first and report maximum supported raster, peak RAM, and fit-throughput estimates |
+| Generator-shift and expanded stress evaluation | 2–8 h excluding model refits | Measure generated output size on a pilot, stream transforms where possible, and confirm source rights |
+| Fresh confirmation | Pending cohort availability | Schedule only once rights, lineages, and the locked protocol are verified |
+
+Use local data and checkpoints when available. Approved runs write new outputs beneath `runs/`; prior files in `data/` and `artifacts/` stay read-only. Keep images, masks, credentials, and model weights out of version control. Request approval before any individual run expected to exceed about ten minutes, any download over 1 GB, or any paid compute. The first implementation milestone, after approval, is the fold and lineage audit, the scoring contract, and small smoke checks. Larger runs get separate time and disk estimates before execution.
+
+## Fold audit and blind scoring workflow
+
+Use the existing contained receipt manifest. Supply the reserved XFUND manifest and its image root together when auditing cross-cohort overlap. The fold command reads source images and writes private assignment and digest tables and an aggregate JSON lock to a fresh directory. It assigns the largest connected groups first, prioritizes corpus coverage, and balances document counts with seeded tie-breaking. Development pairs receive an outer role once and a grouped fit, calibration, or inner validation role within each remaining fold. The final fit preserves the historical development calibration partition. Reserved and quarantined cohorts stay out of all outer folds.
+
+```sh
+python -m research.receipt.folds artifacts/receipt-protocol-v1-contained/manifest.csv data/aiforge/assets runs/receipt-folds --forms artifacts/receipt-xfund-v1/manifest.csv --forms-root AIForge-Doc-v2.0
+```
+
+The approved run checked 2,617 receipt pairs and 418 XFUND pairs and passed the encoded and decoded duplicate checks. Each of the five outer folds held out 186 development pairs, and every development pair was held out exactly once. Historical test, WildReceipt, XFUND, and quarantined pairs stayed outside all outer folds. Near-duplicate review comes from the original containment process. The individual assignments and image hashes stay in the private run directory. [Aggregate fold lock](../results/receipt-group-folds-v1/fold_lock.json) · [Independent verification](../results/receipt-group-folds-v1/verification.json)
+
+For a scoring run, the evaluation custodian prepares a private `score_id,sample_id` CSV and a blind `score_id,image_sha256` CSV for one held-out role. Generate independent random opaque IDs as lowercase hexadecimal UUIDs. Stage unchanged copies of the encoded images as `<score_id>.image` in a private directory. Only provide the scorer the blind CSV, staged images, and the frozen run configuration. Keep original filenames, the crosswalk, labels, and masks with the evaluation custodian.
+
+The lock command verifies that every selected input corresponds to the audited cohort and binds the fold lock, checkpoint, calibration, score cutoffs, and private crosswalk. Use the full Git revision and the genuine-development calibration cutoffs. The lock and seal commands print SHA-256 digests. Record those digests separately so verification can detect changes to the outputs. Replace the capitalized placeholders below with the values printed by the commands or recorded at calibration.
+
+```sh
+python -m research.receipt.scoring_contract lock runs/roster.csv runs/private-crosswalk.csv runs/receipt-folds/fold_lock.json runs/model.pth runs/calibration.csv runs/run-lock.json --fold final --cohort test --revision FULL_GIT_REVISION --preprocessing "frozen run preprocessing" --threshold-1 CUTOFF_1 --threshold-5 CUTOFF_5
+python -m research.receipt.scoring_contract check-images runs/roster.csv runs/blind-images runs/run-lock.json LOCK_SHA256
+python -m research.receipt.scoring_contract seal runs/roster.csv runs/predictions.csv runs/run-lock.json LOCK_SHA256 runs/prediction-seal.json
+python -m research.receipt.scoring_contract verify runs/roster.csv runs/predictions.csv runs/run-lock.json LOCK_SHA256 runs/prediction-seal.json SEAL_SHA256 runs/private-crosswalk.csv
+```
+
+Scorers emit `score_id,status,score` for every input. A row with status `ok` carries a finite score. Rows with `unsupported` or `failed` carry an empty score and remain in coverage denominators. Seal predictions before joining the verified crosswalk to evaluation truth. Model integration and fresh-cohort enrollment are subsequent work.
+
+## Matched development baselines
+
+The fixed DCT and ELA controls used grayscale images with a bounded long side, pooled block DCT statistics and JPEG recompression residuals respectively, and fold-local standardization and logistic regression. Residual controls refit the historical three-epoch recipe on the same fit partitions for seeds 17, 42, and 71. Calibration used its own groups. Scoring used image bytes and sealed opaque-ID predictions before computing holdout metrics. [Run lock](../results/receipt-next-baselines-v1/run_lock.json) · [Verified summary](../results/receipt-next-baselines-v1/summary.json)
+
+| Model | Mean fold AUROC (95% group bootstrap interval) | Recall / FPR at nominal 1% | Recall / FPR at nominal 5% |
+| --- | ---: | ---: | ---: |
+| DCT | 0.5172 (0.5142 to 0.5220) | 0.75% / 0.86% | 6.24% / 5.81% |
+| ELA | 0.5145 (0.5083 to 0.5225) | 1.83% / 1.94% | 5.38% / 5.70% |
+| Residual, mean over three seeds | 0.5187 (0.5159 to 0.5223) | 1.15% / 1.11% | 5.56% / 4.98% |
+
+These values cover the 1,860 historical development images. The paired AUROC differences against the residual mean were −0.0015 for DCT (95% interval −0.0063 to +0.0039) and −0.0042 for ELA (−0.0122 to +0.0040). Both intervals span zero. The bootstrap is conditional on the fitted models and evaluates matched source-group draws within folds. Standardized partial AUROC up to 5% FPR was about 0.50 for all three controls. The low observed recall leaves the review target unmet. [Aggregate and per-fold metrics](../results/receipt-next-baselines-v1/summary.json) · [Review requirements](REQUIREMENTS.md)
+
+Every evaluated file was encoded as PNG, so this run provides no comparison of source JPEG quantization tables. Earlier compression history remains unknown. The experiment took about 48 minutes on the local CPU. The verifier checked all 25 seals and recomputed the fold metrics. Historical test, WildReceipt, XFUND, and quarantined pairs stayed outside this run. [Verification record](../results/receipt-next-baselines-v1/verification.json)
+
+## Native TruFor timing pilot
+
+The audit found 30 historical calibration rows without a completion provenance record and zero verified reusable full-cohort rows. The official checkpoint and pinned dependency hashes matched the saved provenance. [Planning record](../results/receipt-trufor-native-timing-v1/planning.json) · [TruFor provenance](../results/trufor-upstream/provenance.json)
+
+The four-thread CPU pilot timed one midpoint image in each pixel-count band, using the midpoint XFUND image for the XFUND-sized band. Each sample ran in a fresh process. The 4.19-megapixel sample completed in 77.1 seconds of inference and peaked at 7.58 GiB of process working set. The 8.70-megapixel XFUND sample and the 12.19-megapixel receipt each hit a 120-second wall-clock cap, which includes model initialization. These entries are censored, and the pilot reports timings only. [Pilot JSON](../results/receipt-trufor-native-timing-v1/pilot.json)
+
+A planning scenario assigns the measured point time to each completed band and 110 seconds of inference per image to the two censored bands. That comes to about 37 CPU hours across the 4,640 images, including about 26 hours for XFUND. The scenario leaves the actual runtime and memory requirement of the largest bands open. Full scoring is pending authorization for a revised compute budget. [Scenario calculation](../results/receipt-trufor-native-timing-v1/planning.json)

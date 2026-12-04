@@ -13,6 +13,7 @@ Start with the [course report](ForgeryLens_Technical_Report.pdf) and the [model 
 | [Stress test](RECEIPT_STRESS.md) | Blur, JPEG, lighting and occlusion against the frozen detector |
 | [Explainability](RECEIPT_EXPLAINABILITY.md) | Attribution checks and documented failure cases |
 | [Size and latency](RECEIPT_PARETO.md) | Compression and distillation trade-offs on CPU |
+| [Follow-up baselines](NEXT_EXPERIMENTS.md) | Five-fold DCT, ELA and residual comparison, and the plan for later experiments |
 | [Independent audit](SINGLE_IMAGE_INDEPENDENT_AUDIT.md) | Recomputed metrics and the TruFor external baseline |
 
 ## Protocol, data and reproduction

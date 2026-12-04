@@ -1,0 +1,14 @@
+{
+  "aggregate_sha256": "03b807a187872325069cd17dcaac9afe4b53c1953437f192d485c14ec921d401",
+  "documents_per_model": {
+    "dct": 1860,
+    "ela": 1860,
+    "residual-17": 1860,
+    "residual-42": 1860,
+    "residual-71": 1860
+  },
+  "run_lock_sha256": "9385d627313f834beede7fa0fc45d6c3a74011bc656f5a8e52c965d07c7539f6",
+  "verified_folds": 5,
+  "verified_model_fold_seals": 25,
+  "wall_seconds": 2896.745907100034
+}

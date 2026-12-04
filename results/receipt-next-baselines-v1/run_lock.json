@@ -1,0 +1,18 @@
+{
+  "batch_size": 64,
+  "bootstrap_draws": 500,
+  "epochs": 3,
+  "fold_lock_sha256": "30d4115703d5ef989fa0a349fdbc065e8ab0d3d08beb6a14dd08c0faa3751d38",
+  "initial_weights_sha256": "047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f",
+  "numpy": "2.2.6",
+  "revision": "000ba06c5d38de0a0d463d5b9f9dc10b6523ecfe",
+  "scipy": "1.15.3",
+  "seeds": [
+    17,
+    42,
+    71
+  ],
+  "sklearn": "1.7.2",
+  "threads": 4,
+  "torch": "2.12.0+cpu"
+}

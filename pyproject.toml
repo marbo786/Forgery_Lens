@@ -17,6 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 research = [
+    "joblib",
     "matplotlib",
     "opencv-python-headless",
     "psutil",
@@ -24,6 +25,8 @@ research = [
     "python-multipart",
     "pyyaml",
     "scikit-learn",
+    "scipy",
+    "threadpoolctl",
     "torch",
     "torchvision",
 ]

@@ -1,0 +1,52 @@
+{
+  "auditor_commit": "0f98a39768397ff5b789170b95566999b556cfce",
+  "development_pairs": 930,
+  "each_development_document_held_once": true,
+  "elapsed_seconds": 555.6651303,
+  "fold_lock_sha256": "30d4115703d5ef989fa0a349fdbc065e8ab0d3d08beb6a14dd08c0faa3751d38",
+  "outer_group_isolation": true,
+  "pair_counts_by_fold": {
+    "final": {
+      "calibration": 145,
+      "fit": 785,
+      "quarantined": 130,
+      "shifted_test": 1336,
+      "test": 221,
+      "xfund": 418
+    },
+    "outer-1": {
+      "calibration": 93,
+      "fit": 558,
+      "inner_validation": 93,
+      "outer_test": 186
+    },
+    "outer-2": {
+      "calibration": 93,
+      "fit": 558,
+      "inner_validation": 93,
+      "outer_test": 186
+    },
+    "outer-3": {
+      "calibration": 93,
+      "fit": 558,
+      "inner_validation": 93,
+      "outer_test": 186
+    },
+    "outer-4": {
+      "calibration": 93,
+      "fit": 558,
+      "inner_validation": 93,
+      "outer_test": 186
+    },
+    "outer-5": {
+      "calibration": 93,
+      "fit": 558,
+      "inner_validation": 93,
+      "outer_test": 186
+    }
+  },
+  "pairs": 3035,
+  "receipt_pairs": 2617,
+  "receipts_manifest_matches": true,
+  "xfund_manifest_matches": true
+}
