@@ -57,7 +57,7 @@ The pinned, pretrained [TruFor](https://github.com/grip-unina/TruFor) forensic m
 | --- | ---: | ---: | ---: | ---: |
 | CORD/SROIE development | 400 | 0.512 [0.498, 0.525] | 0.513 | −0.001 [−0.017, 0.014] |
 | CORD/SROIE retrospective test | 442 | 0.505 [0.496, 0.513] | 0.513 | −0.009 [−0.021, 0.001] |
-| WildReceipt corpus shift | 2,672 | **0.819** [0.806, 0.832] | 0.502 | **+0.318** [0.304, 0.331] |
+| WildReceipt corpus shift | 2,672 | **0.819** [0.805, 0.832] | 0.502 | **+0.318** [0.304, 0.331] |
 
 TruFor is also at chance in-domain, but it ranks WildReceipt edits well. Its calibrated cutoff does not carry over: it flags only 0.4% of WildReceipt edits. Why the shifted corpus is easier has not been established. XFUND was not scored. See the [full result](docs/NEXT_EXPERIMENTS.md#full-cohort-trufor-result) and [metrics](results/trufor-full-v1/).
 
