@@ -238,7 +238,7 @@ def main():
         if (len(known_ids) != len(completed) or known_ids - expected_ids
                 or any(None in row or None in row.values() for row in completed)):
             raise ValueError("Invalid partial output")
-        deferred = 0
+        deferred = scored = 0
         with out.open("a", encoding="utf-8", newline="") as stream:
             writer = csv.writer(stream)
             if not completed:
@@ -255,6 +255,7 @@ def main():
                     raise ValueError("Official panel document score parity failed")
                 writer.writerow(result)
                 stream.flush()
+                scored += 1
                 if index <= 2 or index % 50 == 0 or index == len(rows):
                     print(f"{role}: {index}/{len(rows)} ({result[8]:.0f} ms last)", flush=True)
         if deferred:
@@ -267,6 +268,8 @@ def main():
             "document_score": "official sigmoid detection head",
             "attention": "original small attention, scaled dot-product attention for larger tensors",
             "torch": torch.__version__, "threads": args.threads, "documents": len(rows),
+            # A resumed split may mix devices: rows written before this run came from an earlier one.
+            "documents_scored_this_run": scored, "documents_from_earlier_runs": len(completed),
             "device": torch.cuda.get_device_name(device) if device.type == "cuda" else "cpu",
             "tf32": False, "cpu_fallback_sample_ids": sorted(set(model.fallbacks)),
         }, indent=2) + "\n", encoding="utf-8")

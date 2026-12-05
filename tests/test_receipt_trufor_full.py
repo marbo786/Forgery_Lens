@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 pytest.importorskip("torch")
@@ -58,4 +60,5 @@ def test_oversized_images_leave_the_role_incomplete(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", command)
     trufor_full.main()
     assert len(trufor_full.read_rows(tmp_path / "out/trufor-test.csv")) == 2
-    assert (tmp_path / "out/trufor-test.provenance.json").exists()
+    provenance = json.loads((tmp_path / "out/trufor-test.provenance.json").read_text(encoding="utf-8"))
+    assert (provenance["documents_scored_this_run"], provenance["documents_from_earlier_runs"]) == (1, 1)
