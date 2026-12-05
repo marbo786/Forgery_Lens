@@ -1,0 +1,13 @@
+{
+  "run": "receipt-dense-stride112-v1",
+  "stride": 112,
+  "code_sha256": "6c8779ff0ad9278cbab27d7a7916678bd5b59c97fc002101dd9c55976becfa76",
+  "dense_code_sha256": "1c30c9fe4c5373c8862a2fb0f5a6c41c5b02f7b1386fddea18e1915ae6faca5c",
+  "manifest_sha256": "1c395905027f9cd2e88489c26a5e741627697898dda10357490bcf8abb1f4f65",
+  "checkpoints": {
+    "seed-17": "ea20bdbb58a14f2a2836b4a1374a4e26f06c080a692d046261030d57dd3ea82a",
+    "seed-42": "cd3bee9383fd7e009f0d50d708b3dee593d8ff13ddea9a6b9021bcdaabb7bcdc",
+    "seed-71": "6aa86eb224b294d14627fd7f8ae5420610a04578ec51fcbb88c184fcfc4dfa29"
+  },
+  "note": "Stride fixed in advance; reserved splits are scored once after this lock."
+}

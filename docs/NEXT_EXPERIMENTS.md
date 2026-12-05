@@ -162,3 +162,21 @@ AUROC, mean ± SD over the three dense seeds. For seed 42 the equal-weight mean 
 **Result: negative.** The equal-weight mean lands between its two parts in both cohorts, worse than the better single model in each. The fitted stack puts a weight of about −0.1 on TruFor, so it reproduces dense. Keeping the dropped groups and scoring them with dense alone does not change the picture (equal-weight test AUROC 0.712–0.727). No target moves: at the nominal 5% cutoff, fitted on CORD/SROIE calibration scores, the equal-weight mean catches 2.1% of WildReceipt edits, and its WildReceipt ECE is 0.185.
 
 **What it shows.** Each model's evidence holds only on its own kind of receipt, and the CORD/SROIE calibration data cannot tell the ensemble which kind it is looking at. Without some labelled receipts from the shifted corpus, neither a combination weight nor a usable cutoff can be set for it. A corpus-aware router, or a small labelled WildReceipt calibration slice (which would end its use as an untouched test), is the prerequisite for any further ensembling.
+
+## Dense detector at a 112 px stride
+
+**Question.** The dense detector misses the 100 ms CPU target at 551 ms, mostly because its 56 px stride makes tiles overlap fourfold. How much accuracy does a non-overlapping 112 px stride cost?
+
+**Method** (`research/receipt/dense_stride.py`). The three locked receipt-dense-v1 checkpoints were rescored unchanged, using the same high-pass input, top-3 tile mean and calibration; only the stride changed. A median CORD/SROIE receipt needs 96 tiles instead of about 4× as many. The stride was fixed in advance. A seed-42 validation pilot came first; then all calibration and validation splits were scored, a lock recorded the stride, code and checkpoints, and test and WildReceipt were scored once. The full rescoring took 23 minutes on the local CPU. [Lock](../results/receipt-dense-stride112-v1/lock.json) · [Summary](../results/receipt-dense-stride112-v1/summary.json) · [Paired vs 56 px](../results/receipt-dense-stride112-v1/vs_stride56.json)
+
+| Split | AUROC, 56 px | AUROC, 112 px | Paired Δ per seed (17 / 42 / 71) | Median ms, 56 → 112 px |
+| --- | ---: | ---: | ---: | ---: |
+| Validation | 0.793 ± 0.011 | 0.757 ± 0.003 | −0.044 / −0.024 / −0.041 | 551 → 144 |
+| Test | 0.806 ± 0.007 | 0.749 ± 0.006 | −0.053 / −0.055 / −0.064 | 583 → 157 |
+| WildReceipt | 0.565 ± 0.003 | 0.558 ± 0.004 | −0.007 / −0.008 / −0.004 | 110 → 46 |
+
+Seed means ± SD. All three test differences have 95% source-group bootstrap intervals below zero; latency is per receipt, including image decoding, with eight threads.
+
+**Against the targets.** Still three of eight. Development median latency falls to 144 ms, which still misses 100 ms. Development coverage (80.2%) and reviews per 1,000 (55.6) still pass. WildReceipt ECE improves from 0.155 to 0.103, just short of the 0.10 limit. WildReceipt priority recall rises from 7.2% to 10.1%, but only because the fixed cutoff now flags more WildReceipt receipts (5.6% FPR instead of 3.3%).
+
+**Reading.** A 3.8× speed-up costs about 0.057 test AUROC: overlapping tiles matter because small edits often straddle a tile boundary. The p95 latency is dominated by a few very large receipts. Reaching 100 ms probably needs a cap on input resolution or int8 inference, each with its own accuracy check. The 56 px stride stays the reported dense configuration.
