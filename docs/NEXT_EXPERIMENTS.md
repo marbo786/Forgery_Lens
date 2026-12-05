@@ -142,3 +142,23 @@ Intervals come from 1,000 bootstrap draws over source groups. At the nominal 5% 
 Three of eight targets are met, up from two. Coverage and queue load now pass because the model is confident about many receipts and its cutoff holds near 5% FPR. The low ECE of residual-42 came from predicting about 0.5 for everything. The dense model's probabilities are informative in-domain (development ECE 0.052) but overconfident on WildReceipt. The latency was measured per receipt during scoring with eight threads, not with the controlled batch-one benchmark used for residual-42. Overlapping tiles quadruple the work, so a coarser stride or a lighter network is the obvious next trade-off.
 
 **What it does not show.** The gain is in-domain. On WildReceipt the dense model improves only slightly, while pretrained TruFor reaches 0.819, so the two models pick up different evidence. No augmentation targets compression or blur, and the stress suite was not rerun. The deployed demo still uses residual-42.
+
+## TruFor ensemble
+
+**Question.** Dense ranks CORD/SROIE edits well (0.806) and TruFor ranks WildReceipt edits well (0.819). Does combining their scores keep both strengths?
+
+**Recipe** (`research/receipt/ensemble.py`, fixed before any split was evaluated). Map TruFor's saved sigmoid back to a logit and standardize each model's logit with the mean and SD of its own calibration scores. The primary ensemble is the equal-weight mean of the two standardized logits. It has no fitted weights: the calibration split is CORD/SROIE only, where TruFor is at chance, so a fitted combiner would learn to ignore it. A logistic stack fitted on calibration is reported as a comparator. Each of the three dense seeds is combined with the same TruFor scores.
+
+**Cohort.** TruFor's 110 largest images (5.6–12.2 megapixels) were scored on a hosted GPU and only their aggregates were kept. Too large to rescore on the local CPU, their source groups are dropped from every split: 270 calibration, 368 validation, 398 test and 2,656 WildReceipt receipts remain. All four models are compared on that same subset. Validation was evaluated first; a lock recorded the code and input digests before test and WildReceipt were scored once. [Lock](../results/receipt-ensemble-v1/lock.json) · [Validation](../results/receipt-ensemble-v1/validation.json) · [Held-out](../results/receipt-ensemble-v1/held-out.json)
+
+| Split | Equal-weight mean | Fitted stack | Dense alone | TruFor alone |
+| --- | ---: | ---: | ---: | ---: |
+| Validation | 0.698 ± 0.004 | 0.777 ± 0.009 | 0.778 ± 0.009 | 0.515 |
+| Test | 0.680 ± 0.006 | 0.781 ± 0.004 | 0.781 ± 0.005 | 0.506 |
+| WildReceipt | 0.739 ± 0.010 | 0.537 ± 0.006 | 0.563 ± 0.003 | 0.819 |
+
+AUROC, mean ± SD over the three dense seeds. For seed 42 the equal-weight mean is 0.104 below dense on test (95% CI −0.124 to −0.083) and 0.086 below TruFor on WildReceipt (−0.094 to −0.077), from 1,000 source-group bootstrap draws.
+
+**Result: negative.** The equal-weight mean lands between its two parts in both cohorts, worse than the better single model in each. The fitted stack puts a weight of about −0.1 on TruFor, so it reproduces dense. Keeping the dropped groups and scoring them with dense alone does not change the picture (equal-weight test AUROC 0.712–0.727). No target moves: at the nominal 5% cutoff, fitted on CORD/SROIE calibration scores, the equal-weight mean catches 2.1% of WildReceipt edits, and its WildReceipt ECE is 0.185.
+
+**What it shows.** Each model's evidence holds only on its own kind of receipt, and the CORD/SROIE calibration data cannot tell the ensemble which kind it is looking at. Without some labelled receipts from the shifted corpus, neither a combination weight nor a usable cutoff can be set for it. A corpus-aware router, or a small labelled WildReceipt calibration slice (which would end its use as an untouched test), is the prerequisite for any further ensembling.
