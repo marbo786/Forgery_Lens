@@ -1,6 +1,6 @@
 # Phase 5 proposal — receipt edit detection
 
-**Status:** Plan approved. The fold audit and [matched development baselines](#matched-development-baselines) are complete. The [full-cohort TruFor comparison](#full-cohort-trufor-result) is complete for the receipt splits; XFUND remains unscored. A [dense mask-supervised detector](#dense-mask-supervised-detector) lifts CORD/SROIE AUROC to about 0.80 but misses most review targets. The remaining model families, generator shifts, and expanded stress evaluation await their run approvals. The [current model card](MODEL_CARD.md), [course requirements](REQUIREMENTS.md), and [independent audit](SINGLE_IMAGE_INDEPENDENT_AUDIT.md) are the starting evidence.
+**Status:** Plan approved. The fold audit and [matched development baselines](#matched-development-baselines) are complete. The [full-cohort TruFor comparison](#full-cohort-trufor-result) is complete for the receipt splits; XFUND remains unscored. A [dense mask-supervised detector](#dense-mask-supervised-detector) lifts CORD/SROIE AUROC to about 0.80 but misses most review targets. Three follow-ups on it are recorded: a [TruFor ensemble](#trufor-ensemble) (negative), a [112 px stride](#dense-detector-at-a-112-px-stride) (3.8× faster, −0.057 test AUROC) and [int8 inference](#int8-dense-detector-at-a-112-px-stride-negative-pilot) (negative pilot). The [closing summary](#where-phase-5-and-6-leave-the-project) lists what is settled and what is still open. The remaining model families, generator shifts, and expanded stress evaluation await their run approvals. The [current model card](MODEL_CARD.md), [course requirements](REQUIREMENTS.md), and [independent audit](SINGLE_IMAGE_INDEPENDENT_AUDIT.md) are the starting evidence.
 
 ## Data roles and exposure
 
@@ -179,7 +179,7 @@ Seed means ± SD. All three test differences have 95% source-group bootstrap int
 
 **Against the targets.** Still three of eight. Development median latency falls to 144 ms, which still misses 100 ms. Development coverage (80.2%) and reviews per 1,000 (55.6) still pass. WildReceipt ECE improves from 0.155 to 0.103, just short of the 0.10 limit. WildReceipt priority recall rises from 7.2% to 10.1%, but only because the fixed cutoff now flags more WildReceipt receipts (5.6% FPR instead of 3.3%).
 
-**Reading.** A 3.8× speed-up costs about 0.057 test AUROC: overlapping tiles matter because small edits often straddle a tile boundary. The p95 latency is dominated by a few very large receipts. Reaching 100 ms probably needs a cap on input resolution or int8 inference, each with its own accuracy check. The 56 px stride stays the reported dense configuration.
+**Reading.** A 3.8× speed-up costs about 0.057 test AUROC: overlapping tiles matter because small edits often straddle a tile boundary. The p95 latency is dominated by a few very large receipts. Reaching 100 ms would need a further cut; [int8 inference](#int8-dense-detector-at-a-112-px-stride-negative-pilot), tried next, does not provide it. The 56 px stride stays the reported dense configuration.
 
 ## Int8 dense detector at a 112 px stride (negative pilot)
 
@@ -202,3 +202,23 @@ The high-pass input and the max-pooled head stay in fp32. So do the first two fe
 Logit correlation is measured against the locked stride-112 scores. Latency is per receipt, including image decoding, with eight threads.
 
 **Reading.** Int8 costs 0.016 validation AUROC and moves the top tile on about a third of receipts. It saves only 12% at the median. The network takes about 79% of the time per receipt and decoding about 20%, but a median receipt has about 100 tiles, and at that batch size the oneDNN quantized kernels gain little. Freezing the fp32 graph is the only lossless gain, about 8%. Neither mode reaches 100 ms, so int8 is not adopted. The remaining latency option is a smaller or distilled backbone, which needs new training.
+
+## Where Phase 5 and 6 leave the project
+
+| Question | Answer | Evidence |
+| --- | --- | --- |
+| Does the frozen residual-42 detector work? | No. AUROC 0.50–0.51 on every cohort, 2 of 8 targets met. | [Model card](MODEL_CARD.md) |
+| Does a strong pretrained forensic model do better? | Not in-domain (TruFor 0.505 test AUROC). On WildReceipt it reaches 0.819, but its calibrated cutoff catches 0.4% of edits. | [Full-cohort TruFor](#full-cohort-trufor-result) |
+| Can the same small network learn the edits? | Yes, in-domain. Dense mask supervision reaches 0.806 ± 0.007 test AUROC over three seeds and meets 3 of 8 targets. WildReceipt stays at 0.565. | [Dense detector](#dense-mask-supervised-detector) |
+| Does combining dense and TruFor keep both strengths? | No. Without labelled shifted-corpus receipts, the combination cannot tell which model to trust. | [TruFor ensemble](#trufor-ensemble) |
+| Can the dense detector meet the 100 ms CPU target? | Not yet. A 112 px stride gives 144 ms at −0.057 test AUROC. Int8 saves only 12% more and costs 0.016 AUROC. | [Stride 112](#dense-detector-at-a-112-px-stride) · [Int8](#int8-dense-detector-at-a-112-px-stride-negative-pilot) |
+
+**Still open.** Five things remain:
+
+- **XFUND:** TruFor has not scored it.
+- **Fresh confirmation:** no fresh source-disjoint cohort has been collected.
+- **Shift-aware calibration:** it needs a labelled slice of the shifted corpus.
+- **Lighter dense detector:** a smaller or distilled dense backbone needs new training.
+- **Planned families still untried:** whole-receipt MIL, the U-Net segmenters, the generator-shift study and the expanded stress suite (items 3–6 above).
+
+The deployed studio and the frozen policy still use residual-42. None of these results changes that.

@@ -34,3 +34,18 @@ Frozen document-level attention and spatial pooling stayed near chance on the fu
 ## Phase E diagnostic decision
 
 Preserve reference-aligned SSIM as the classical baseline. Exact pairs were easy, simulated acquisition changes lowered recall at low false-positive rates, and the evaluated Siamese model added no benefit. Freeze the existing production path and prioritize an independently captured paired benchmark with legitimate revisions and separately audited source and manipulation provenance. [Measured results and attribution](history/REFERENCE_VERIFICATION_ANALYSIS.md)
+
+## Phase 5 verification decision (5 December 2026)
+
+Treat the frozen residual-42 result as verified, not provisional. Every private artifact matched its recorded digest, both exporters regenerate the published numbers byte for byte, and training is fully seeded. Keep the weights private (CC BY-NC-SA 4.0 inheritance). Pretrained TruFor scored at chance in-domain and 0.819 on WildReceipt, so a stronger off-the-shelf model is not a fix for CORD/SROIE. The next model work should target how little edit signal the study's training used. [Audit and fix plan](AUDIT_AND_FIX_PLAN.md#phase-5-reproducibility-and-private-artifacts-ws) · [Full-cohort TruFor](NEXT_EXPERIMENTS.md#full-cohort-trufor-result)
+
+## Phase 6 model decisions (5–6 December 2026)
+
+Four decisions came out of Phase 6:
+
+- **Dense detector.** Keep it as the reported follow-up, not the deployed model. It lifts CORD/SROIE test AUROC to 0.806 over three seeds but meets only 3 of 8 targets, transfers weakly to WildReceipt, and has not been stress-tested.
+- **TruFor ensemble.** Reject it. Without labelled shifted-corpus receipts, neither a weight nor a cutoff can be fitted.
+- **Stride.** Keep 56 px as the reported stride. The 112 px stride is the documented latency trade-off.
+- **Int8.** Do not adopt it.
+
+Each decision was made on validation evidence before reserved splits were scored. The int8 pilot never scored them. The demo and frozen policy stay on residual-42. AI assistance (Claude Code) implemented and ran these experiments under the team's direction. [Closing summary](NEXT_EXPERIMENTS.md#where-phase-5-and-6-leave-the-project)

@@ -10,6 +10,19 @@ The [attribution and failure audit](RECEIPT_EXPLAINABILITY.md) tests the highlig
 
 This ledger records the receipt study originally developed in `research/source-disjoint-forensics`. [Frozen protocol](SINGLE_IMAGE_PROTOCOL.md) · [Reproduction and access](SINGLE_IMAGE_REPRODUCTION.md) · [Historical experiment index](history/EXPERIMENT_SUMMARY.md)
 
+## Phase 6 follow-ups
+
+These runs came after the frozen study. They do not change the frozen checkpoint, its policy or the demo. Each follows the same order: a validation pilot first, then a lock that records code and checkpoint digests, then the reserved splits scored once. The [follow-up record](NEXT_EXPERIMENTS.md) holds the full method and tables. The [closing summary](NEXT_EXPERIMENTS.md#where-phase-5-and-6-leave-the-project) says what is settled.
+
+| Run | Question | Headline result | Saved evidence |
+| --- | --- | --- | --- |
+| `trufor-full-v1` | Does pretrained TruFor work on every receipt? | AUROC 0.505 test, 0.819 WildReceipt; the calibrated cutoff catches 0.4% of WildReceipt edits | [`results/trufor-full-v1/`](../results/trufor-full-v1/) |
+| `receipt-next-baselines-v1` | Do hand-crafted DCT or ELA features beat residual-42? | Five-fold AUROC 0.517 (DCT) and 0.515 (ELA) against 0.519; intervals span zero | [`results/receipt-next-baselines-v1/`](../results/receipt-next-baselines-v1/) |
+| `receipt-dense-v1` | Does mask-guided dense training help the same network? | 0.806 ± 0.007 test, 0.565 ± 0.003 WildReceipt (3 seeds); 3 of 8 targets | [`results/receipt-dense-v1/`](../results/receipt-dense-v1/) |
+| `receipt-ensemble-v1` | Does a dense + TruFor ensemble keep both strengths? | No: 0.680 test, 0.739 WildReceipt for the equal-weight mean | [`results/receipt-ensemble-v1/`](../results/receipt-ensemble-v1/) |
+| `receipt-dense-stride112-v1` | How much accuracy does a 112 px stride cost? | Median 551 → 144 ms; test 0.806 → 0.749 | [`results/receipt-dense-stride112-v1/`](../results/receipt-dense-stride112-v1/) |
+| `receipt-dense-int8-v1` | Does int8 inference close the latency gap? | Seed-42 validation pilot: 12% faster, −0.016 AUROC; not adopted | [`results/receipt-dense-int8-v1/`](../results/receipt-dense-int8-v1/) |
+
 ## Matched development follow-up
 
 The [course paper](ForgeryLens_Technical_Report.pdf) includes a common development baseline and ranking-loss pilot. Both use the contained fitting groups and the original ablation calibration/development subsets. The from-scratch baseline uses a width-16 whole-page CNN, seed 42 and eight fixed epochs. Its paired AUROC difference against residual-42 was -0.0060 (95% source-group interval -0.0163 to +0.0025). The historical width-eight baseline has separate ID and shifted results.

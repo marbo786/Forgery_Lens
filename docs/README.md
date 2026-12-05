@@ -1,11 +1,12 @@
 # ForgeryLens documentation
 
-Start with the [course report](ForgeryLens_Technical_Report.pdf) and the [model card](MODEL_CARD.md). Everything else is grouped below.
+Start with the [project guide](GUIDE.md), which explains the project end to end and links everything else. The [course report](ForgeryLens_Technical_Report.pdf) and the [model card](MODEL_CARD.md) are the formal records. Everything is grouped below.
 
 ## The study and its results
 
 | Document | What it covers |
 | --- | --- |
+| [Project guide](GUIDE.md) | What the project is, how to run and reproduce it, every finding and where its evidence lives |
 | [Course report](ForgeryLens_Technical_Report.pdf) ([LaTeX source](ForgeryLens_Technical_Report.tex)) | Study design, measured results and conclusions |
 | [Model card](MODEL_CARD.md) | Frozen detector, operating policy, evidence and limits |
 | [Experiment ledger](SINGLE_IMAGE_RESULTS.md) | Every receipt experiment and where its result files are |
@@ -13,7 +14,7 @@ Start with the [course report](ForgeryLens_Technical_Report.pdf) and the [model 
 | [Stress test](RECEIPT_STRESS.md) | Blur, JPEG, lighting and occlusion against the frozen detector |
 | [Explainability](RECEIPT_EXPLAINABILITY.md) | Attribution checks and documented failure cases |
 | [Size and latency](RECEIPT_PARETO.md) | Compression and distillation trade-offs on CPU |
-| [Follow-up baselines](NEXT_EXPERIMENTS.md) | Five-fold DCT, ELA and residual comparison, the full-cohort TruFor result, and the plan for later experiments |
+| [Follow-up baselines](NEXT_EXPERIMENTS.md) | Five-fold DCT, ELA and residual comparison, full-cohort TruFor, the dense detector, the TruFor ensemble, the stride and int8 latency studies, and the closing summary |
 | [Independent audit](SINGLE_IMAGE_INDEPENDENT_AUDIT.md) | Recomputed metrics and the TruFor panel and full-cohort baseline |
 
 ## Protocol, data and reproduction

@@ -34,6 +34,7 @@ Audit date: 1 December 2026, against `main` at `8024d9a`.
 - **4.5:** ruff enforces `E,F,W,B` at 120 columns. Long lines are not enforced in `research/`, to avoid rewriting the code of record, and the three hash-locked files are exempt. `zip()` calls are strict: one intentional truncation was made explicit.
 - **4.6:** the docs have one status page and a complete index; the historical benchmark moved to `history/`.
 - **4.7:** CI runs the API tests on Python 3.10 and 3.13. |
+| Phase 6 | **Partly done (5–6 Dec 2026).** 6.1, 6.5 and part of 6.3 and 6.4 are covered by the dense detector (0.806 test AUROC). The follow-ups are recorded in 6.7 and 6.8: a TruFor ensemble (negative) and two latency changes (stride 112: 144 ms, −0.057 AUROC; int8: not adopted). 6.2 and 6.6 are open. |
 | 3.2 Old UIs | **Done: retired.** `web/public` and `archive/next-shell` are deleted, and FastAPI serves only the API. Specimens moved to `web/specimens/`, and the local-only reference studio to `web/reference/`. |
 
 Severity: **H** = broken or misleading now, **M** = real weakness, **L** = cleanup.
@@ -114,6 +115,8 @@ The detector scores AUROC 0.50–0.53 everywhere. Its localization is poor (top 
 | 6.4 | Training runs 3 epochs with fixed learning rates, no augmentation and no early stopping. | Use a longer schedule with cosine decay, compression and resize augmentation (which also targets the blur/JPEG stress failure), and validation-based stopping. <br>**Partly done:** the dense detector trains six epochs with a one-cycle schedule, flips and rotations. Compression and resize augmentation and validation-based stopping are untried. |
 | 6.5 | The confidence gate (0.55) and the review cutoff were frozen on a model that can't reach them. | Once a model ranks better than chance, recalibrate the routing policy on calibration data and report risk-coverage curves. Keep the current lock for the historical result. <br>**Done for the dense detector:** each seed is recalibrated on calibration; it meets the coverage and queue targets but not accepted error. |
 | 6.6 | Fresh, source-disjoint evaluation is pending (`FRESH_SHIFT_EVALUATION.md`). | Keep it as the gate for any new claim, using the intake protocol already written there. |
+| 6.7 | Dense (CORD/SROIE 0.806) and TruFor (WildReceipt 0.819) are each strong on one corpus. | Combine their scores. <br>**Done (6 Dec 2026), negative.** The equal-weight mean of calibration-standardized logits scored 0.680 test and 0.739 WildReceipt AUROC, below the better single model on each. A fitted stack ignores TruFor. Combining them needs labelled shifted-corpus receipts. [Result](NEXT_EXPERIMENTS.md#trufor-ensemble) |
+| 6.8 | The dense detector takes 551 ms per receipt against a 100 ms target. | Coarser stride, then int8. <br>**Done (6 Dec 2026).** A 112 px stride gives 144 ms at 0.749 test AUROC (−0.057). Int8 at that stride saves 12% more and costs 0.016 AUROC on a validation pilot, so it is not adopted. A smaller or distilled backbone is the remaining option and needs new training. [Stride](NEXT_EXPERIMENTS.md#dense-detector-at-a-112-px-stride) · [Int8](NEXT_EXPERIMENTS.md#int8-dense-detector-at-a-112-px-stride-negative-pilot) |
 
 ---
 
@@ -122,4 +125,4 @@ The detector scores AUROC 0.50–0.53 everywhere. Its localization is poor (top 
 1. **Now, in this repo:** 1.1–1.8, 2.1–2.8, 3.4, 3.5, 4.1–4.5. About 2–3 days of work, all testable here.
 2. **Decision needed from you:** 3.1 (deploy a live backend or drop live mode) and 3.2 (retire the legacy UI).
 3. **After you connect the workspace:** 5.1–5.5.
-4. **Research:** Phase 6. The TruFor full-cohort result it was waiting on is in (5.5): chance in-distribution, 0.82 AUROC on WildReceipt.
+4. **Research:** Phase 6. The TruFor full-cohort result it was waiting on is in (5.5): chance in-distribution, 0.82 AUROC on WildReceipt. The dense detector, the ensemble and the latency studies are done (6.1, 6.7, 6.8). Next come a labelled shifted-corpus calibration slice, a lighter dense backbone, and the fresh cohort (6.6).

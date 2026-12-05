@@ -13,7 +13,7 @@
 ![Cloudflare](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white)
 [![License](https://img.shields.io/badge/Code-MIT-green)](LICENSE)
 
-[Live studio](https://patient-cake-9531.marboo786.workers.dev/) · [Course report](docs/ForgeryLens_Technical_Report.pdf) · [Model card](docs/MODEL_CARD.md) · [Docs](docs/README.md)
+[Live studio](https://patient-cake-9531.marboo786.workers.dev/) · [Project guide](docs/GUIDE.md) · [Course report](docs/ForgeryLens_Technical_Report.pdf) · [Model card](docs/MODEL_CARD.md) · [Docs](docs/README.md)
 
 <img src="docs/figures/studio-hero.png" alt="ForgeryLens studio showing a fictional receipt where the model's top tile misses the edit" width="100%">
 
@@ -72,6 +72,16 @@ Edited receipts match their originals outside the edit mask, so the masks give e
 | WildReceipt corpus shift | 2,672 | 0.565 ± 0.003 | +0.060 [0.052, 0.067] |
 
 It meets 3 of the 8 targets, up from 2. Development coverage (86.6%) and queue load (53 reviews per 1,000) now pass. WildReceipt calibration (ECE 0.155) no longer does, and recall, accepted error and latency (551 ms) still miss. See the [full result](docs/NEXT_EXPERIMENTS.md#dense-mask-supervised-detector) and [summary](results/receipt-dense-v1/summary.json).
+
+### Follow-ups on the dense detector
+
+| Experiment | Result | Verdict |
+| --- | --- | --- |
+| [Ensemble with TruFor](docs/NEXT_EXPERIMENTS.md#trufor-ensemble): equal-weight mean of standardized logits | Test AUROC 0.680 (dense 0.781), WildReceipt 0.739 (TruFor 0.819) on the shared subset | Negative: worse than the better single model on each corpus |
+| [112 px stride](docs/NEXT_EXPERIMENTS.md#dense-detector-at-a-112-px-stride): no tile overlap, same checkpoints | Median latency 551 → 144 ms; test AUROC 0.806 → 0.749, all three paired intervals below zero | 3.8× faster but less accurate; still 3 of 8 targets; 56 px stays the reported setting |
+| [Int8 inference](docs/NEXT_EXPERIMENTS.md#int8-dense-detector-at-a-112-px-stride-negative-pilot) at 112 px (seed-42 validation pilot) | 12% faster at the median (162 → 142 ms), −0.016 AUROC | Negative: not adopted, reserved splits not scored |
+
+No configuration reaches the 100 ms CPU target without giving up most of the accuracy gain. The [closing summary](docs/NEXT_EXPERIMENTS.md#where-phase-5-and-6-leave-the-project) lists what is settled and what is still open.
 
 ### Training recipes (development, seeds 42 / 17 / 71)
 
