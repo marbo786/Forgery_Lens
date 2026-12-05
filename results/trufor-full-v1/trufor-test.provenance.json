@@ -1,0 +1,20 @@
+{
+  "manifest_sha256": "1c395905027f9cd2e88489c26a5e741627697898dda10357490bcf8abb1f4f65",
+  "scores_sha256": "eca30b9f6fd2a7ad222715ff3f35323fbde0559397cc8cbeedaa0d508fd75dac",
+  "source_commit": "ae54475df6f41a491d7615100feb19263dec13f7",
+  "checkpoint_sha256": "ac1d90e329a72e0d66e8665e123a19e94bfae3209c3ef8a4f9ca3b91578c7844",
+  "preprocessing": "EXIF transpose and RGB / 256 at native dimensions",
+  "document_score": "official sigmoid detection head",
+  "attention": "original small attention, scaled dot-product attention for larger tensors",
+  "torch": "2.14.1+cu130",
+  "threads": 12,
+  "documents": 442,
+  "documents_scored_this_run": 44,
+  "documents_from_earlier_runs": 398,
+  "device": "NVIDIA L4",
+  "tf32": false,
+  "cpu_fallback_sample_ids": [
+    "000000244:edited",
+    "000000244:original"
+  ]
+}

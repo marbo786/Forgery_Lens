@@ -1,6 +1,6 @@
 # Phase 5 proposal — receipt edit detection
 
-**Status:** Plan approved. The fold audit and [matched development baselines](#matched-development-baselines) are complete. The [native TruFor pilot](#native-trufor-timing-pilot) calls for a revised compute budget before full scoring. The new model families, generator shifts, and expanded stress evaluation await their run approvals. The [current model card](MODEL_CARD.md), [course requirements](REQUIREMENTS.md), and [independent audit](SINGLE_IMAGE_INDEPENDENT_AUDIT.md) are the starting evidence.
+**Status:** Plan approved. The fold audit and [matched development baselines](#matched-development-baselines) are complete. The [full-cohort TruFor comparison](#full-cohort-trufor-result) is complete for the receipt splits; XFUND remains unscored. The new model families, generator shifts, and expanded stress evaluation await their run approvals. The [current model card](MODEL_CARD.md), [course requirements](REQUIREMENTS.md), and [independent audit](SINGLE_IMAGE_INDEPENDENT_AUDIT.md) are the starting evidence.
 
 ## Data roles and exposure
 
@@ -94,4 +94,18 @@ The audit found 30 historical calibration rows without a completion provenance r
 
 The four-thread CPU pilot timed one midpoint image in each pixel-count band, using the midpoint XFUND image for the XFUND-sized band. Each sample ran in a fresh process. The 4.19-megapixel sample completed in 77.1 seconds of inference and peaked at 7.58 GiB of process working set. The 8.70-megapixel XFUND sample and the 12.19-megapixel receipt each hit a 120-second wall-clock cap, which includes model initialization. These entries are censored, and the pilot reports timings only. [Pilot JSON](../results/receipt-trufor-native-timing-v1/pilot.json)
 
-A planning scenario assigns the measured point time to each completed band and 110 seconds of inference per image to the two censored bands. That comes to about 37 CPU hours across the 4,640 images, including about 26 hours for XFUND. The scenario leaves the actual runtime and memory requirement of the largest bands open. Full scoring is pending authorization for a revised compute budget. [Scenario calculation](../results/receipt-trufor-native-timing-v1/planning.json)
+A planning scenario assigns the measured point time to each completed band and 110 seconds of inference per image to the two censored bands. That comes to about 37 CPU hours across the 4,640 images, including about 26 hours for XFUND. The scenario leaves the actual runtime and memory requirement of the largest bands open. The receipt splits have since been scored in full; see the next section. [Scenario calculation](../results/receipt-trufor-native-timing-v1/planning.json)
+
+## Full-cohort TruFor result
+
+All 3,804 receipts in the calibration, validation, test and WildReceipt splits were scored with the pinned official checkpoint at native resolution. The local four-thread CPU scored the 3,694 receipts up to 4.2 megapixels in about 10 hours, peaking at 10.4 GiB. The 110 larger receipts (5.6 to 12.2 megapixels) did not fit in 16 GB, so a Colab NVIDIA L4 resumed the same score files and scored them; two fell back to CPU there. Each split's provenance records the device and how many rows came from the earlier run. The cutoff was fit on calibration only, and each evaluation split was scored once.
+
+| Split | Documents | AUROC [95% CI] | Paired Δ vs residual-42 [95% CI] |
+| --- | --- | --- | --- |
+| Validation | 400 | 0.512 [0.498, 0.525] | −0.001 [−0.017, 0.014] |
+| Test | 442 | 0.505 [0.496, 0.513] | −0.009 [−0.021, 0.001] |
+| WildReceipt | 2,672 | 0.819 [0.806, 0.832] | +0.318 [0.304, 0.331] |
+
+Intervals come from 1,000 bootstrap draws over source groups, so each edited receipt is resampled with its original.
+
+TruFor matches residual-42 at chance on the in-distribution splits and wins on edited/original pairs only 41% (validation) and 38% (test) of the time, counting ties as half. On WildReceipt it ranks edits well (85% of pairs) and localizes them better (native mask IoU 0.41 against 0.12 to 0.14 in-distribution). Its calibration cutoff does not transfer: at that cutoff it flags 0.4% of WildReceipt edits with no false flags, so a deployed threshold would need WildReceipt-like calibration. Why the shifted corpus is easier is not established; edit size, image source and compression history are candidates to check before reading it as robustness. XFUND remains unscored. [Metrics and provenance](../results/trufor-full-v1/)
