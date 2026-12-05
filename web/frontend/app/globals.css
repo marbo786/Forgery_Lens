@@ -15,7 +15,8 @@
   --font-sans: var(--font-text);
 }
 
-html { scroll-padding-top: var(--scroll-header-offset, 7.75rem); }
+/* Full-bleed bands use 100vw, which includes the scrollbar; clip (unlike hidden) keeps sticky positioning working. */
+html { scroll-padding-top: var(--scroll-header-offset, 7.75rem); overflow-x: clip; }
 body { margin: 0; background: var(--background); font-family: var(--font-text); }
 button { cursor: pointer; }
 button:disabled { cursor: default; }

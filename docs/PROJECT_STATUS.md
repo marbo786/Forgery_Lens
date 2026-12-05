@@ -9,7 +9,8 @@ The [course report](ForgeryLens_Technical_Report.pdf) and [receipt model card](M
 | Public studio | Static Next.js export on [Cloudflare Workers](https://patient-cake-9531.marboo786.workers.dev/). It replays saved outputs for fictional specimens and previews other images locally. There is no live scoring mode. |
 | API | FastAPI service (`Dockerfile`, `render.yaml`) serving only the historical synthetic model's API. It has no web pages. The opt-in reference comparison studio is served to loopback clients only. |
 | CI | Lint, CPU pytest, studio typecheck, build and Chromium checks, and Docker container checks on every push and pull request to `main`. |
-| Open work | [Audit and fix plan](AUDIT_AND_FIX_PLAN.md) and [release checks](#receipt-studio-release-checks). |
+| Research | Phase 5 of the audit plan is complete (5 December 2026): private artifacts verified by checksum, exports byte-identical, training fully seeded. The full-cohort TruFor baseline is at chance on CORD/SROIE and reaches 0.819 AUROC on WildReceipt; XFUND remains unscored. See [follow-up results](NEXT_EXPERIMENTS.md#full-cohort-trufor-result). |
+| Open work | [Audit and fix plan](AUDIT_AND_FIX_PLAN.md) (Phase 6 research, deployment checks) and [release checks](#receipt-studio-release-checks). |
 
 ## Receipt Studio release checks
 

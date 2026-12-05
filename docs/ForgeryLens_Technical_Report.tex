@@ -135,9 +135,42 @@ Case C: shifting the grid moved a missed edit from 0.347 to 0.615, yet the stron
 \section{Reproduction and limitations}
 The project records pinned dependencies, per-seed configurations, source-group manifests, fitted checkpoint hashes, calibration parameters, and local per-document scores. The selected three-epoch fit took 26.6 seconds on CPU excluding input preparation. The Streamlit app verifies its local checkpoint and calibration digests and returns an edit estimate, confidence, evidence tile, queue outcome, and advice. Uploaded images are processed locally. The historical two-document Studio uses registered SSIM and addresses reference comparison.
 
-TorchVision publishes the source and revision of the pretrained weights [3]. Its software license is BSD-3-Clause. Its documentation distinguishes software and pretrained-weight terms. Explicit terms for this exact checkpoint remain unresolved in the study record. The reproduction guide identifies the official download and SHA-256. The exploratory TruFor [4] panel has limited scope; incomplete full-cohort scoring supplies no full-cohort estimate.
+TorchVision publishes the source and revision of the pretrained weights [3]. Its software license is BSD-3-Clause. Its documentation distinguishes software and pretrained-weight terms. Explicit terms for this exact checkpoint remain unresolved in the study record. The reproduction guide identifies the official download and SHA-256. A later full-cohort run of the pretrained TruFor [4] model ranked CORD/SROIE edits at chance (AUROC 0.505 on the historical test) but reached 0.819 on WildReceipt, where its calibration cutoff flagged only 0.4\% of edits.
 
 A fresh confirmatory test requires newly authorized receipt sources. Both detectors must be calibrated on separate sources and locked with the same eligibility rules and evaluation manifests before either scores the new cohorts. Historical WildReceipt and held-back XFUND answer narrower questions. The evidence supports standard manual review for actual reimbursement claims.
+\appendices
+\section{Model card and trade-off justification}
+\textbf{Intended use.} Course research on whether one receipt image can move a reimbursement claim earlier in a university finance reviewer's queue. Out of scope: deciding payment, alleging fraud, scoring non-receipt documents, and any use without standard manual review. A flag is a cue to inspect the receipt and check transaction records.
+
+\textbf{Model.} Run \texttt{receipt-study-v1/residual-42}: residual-enhanced MobileNetV3-Small, seed 42, 927,585 parameters, TorchVision ImageNet V1 initialization [3], checkpoint SHA-256 prefix \texttt{2076ae04}. It scores native 112-pixel tiles and averages the three highest tile logits. Platt calibration, the logit cutoff 1.431 (nominal 5\% FPR) and the 0.55 confidence gate were frozen before the retrospective test and shifted cohorts were scored.
+
+\textbf{Data.} AIForge-Doc v2.0.1 [1] receipt pairs from CORD and SROIE: 585 fitting pairs in 556 source groups and 145 calibration pairs in 141 groups, with possible cross-split aliases quarantined (Section II). WildReceipt and XFUND are held-out shift cohorts. The data is CC BY-NC-SA 4.0, so the derived weights are kept local and not redistributed.
+
+\begin{table}[h]
+\caption{Ranked targets and achieved values. Development unless stated; recall and FPR before the confidence gate.}
+\centering\footnotesize
+\begin{tabular}{@{}rlll@{}}
+\toprule \# & Requirement & Target & Achieved \\ \midrule
+1 & WildReceipt priority recall & $\geq$90\% & 0\% (missed) \\
+2 & Genuine FPR at cutoff & $\leq$5\% & 10.5\% (missed) \\
+2 & Priority reviews per 1,000 & $\leq$100 & 105.15 (missed) \\
+3 & WildReceipt macro F1 & $\geq$0.75 & 0.4863 (missed) \\
+4 & WildReceipt ECE & $\leq$0.10 & 0.0106 (met) \\
+4 & Coverage at 0.55 gate & $\geq$50\% & 0\% (missed) \\
+5 & CPU median latency & $\leq$100 ms & 156 ms (missed) \\
+6 & Parameters & $\leq$25M & 0.93M (met) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Metrics.} AUROC was 0.5126 on development, 0.5134 on the retrospective test, 0.5015 on WildReceipt and 0.5007 on XFUND (Section IV). The pretrained TruFor baseline [4] was also at chance in-domain (0.505 on the historical test) and reached 0.819 on WildReceipt.
+
+\textbf{Operating point.} Because ranking is at chance, lowering the cutoff would add false flags about as fast as found edits, so the cutoff follows the claimant's FPR budget (rank 2) rather than recall (rank 1). The 0.55 gate defers nearly every receipt: at chance-level ranking, answering would mean about 50\% error, while deferral keeps standard manual review, the status quo. The FP32 model was kept over INT8, which was slower end to end and changed 49 of 400 decisions, and over the PatchNet students, which met the latency target but were not the predeclared selection and showed no ranking advantage. Two of eight targets were met; the evidence supports manual review, not automated routing.
+
+\textbf{Limitations.} Ranking is near chance on every cohort. The highlighted tile hit the edit on 14.5\% of edited development receipts and can support a false flag. Open-set rejection is unvalidated because clean receipts are deferred too. Both shift cohorts share the AIForge edit generator, so real-world fraud and other editing tools are untested, and no fresh source-disjoint cohort has been scored.
+
+\textbf{Ethical risks.} A false flag can delay a legitimate reimbursement or cast suspicion on a claimant; a missed edit can delay detection of an incorrect payment. Reviewers should corroborate any cue with transaction records, record their reasoning, and let claimants explain or correct a receipt. Uploads are processed in memory and not stored. The training edits are generated, not real fraud, and the dataset license restricts commercial use.
+
 \section*{Contributions}
 Mohsin Saeed (2024307) coordinated the project, proposed the idea, and chose the architecture. Hamza Sami (2024212) ran the experiments and recorded the results. M. Taha (2024475) prepared the documentation and performed quality assurance.
 \begin{thebibliography}{4}

@@ -18,6 +18,9 @@ SOURCES = {
     "model": "artifacts/receipt-study-v1/residual-42/fit.json",
     "model_card": "docs/MODEL_CARD.md",
     "targets": "docs/REQUIREMENTS.md",
+    "trufor_validation": "results/trufor-full-v1/trufor-validation.metrics.json",
+    "trufor_test": "results/trufor-full-v1/trufor-test.metrics.json",
+    "trufor_shifted": "results/trufor-full-v1/trufor-shifted_test.metrics.json",
 }
 
 
@@ -40,6 +43,28 @@ def cohort(key, name, published=None):
     if published is not None and values != published:
         raise ValueError(f"{key} aggregate differs from the published model card")
     return dict(name=name, auroc=values[0], macro_f1=values[1], ece=values[2], documents=data["documents"])
+
+
+def external_baseline(cohorts, development):
+    """TruFor beside residual-42 on the same documents; the paired delta recovers residual-42's AUROC."""
+    published = {cohort["name"]: cohort["auroc"] for cohort in cohorts}
+    published["CORD / SROIE development"] = round(development["auroc"], 4)
+    rows = []
+    for key, name in (("trufor_validation", "CORD / SROIE development"), ("trufor_test", "CORD / SROIE"),
+                      ("trufor_shifted", "WildReceipt")):
+        data = read(key)
+        residual = round(data["auroc"] - data["paired_auroc_delta"], 4)
+        if residual != published[name]:
+            raise ValueError(f"{key} comparator differs from the published residual-42 AUROC")
+        low, high = data["fixed_calibration_95"]["auroc"]
+        delta_low, delta_high = data["fixed_calibration_95"]["paired_auroc_delta"]
+        point = data["operating_point"]
+        rows.append(dict(name=name, documents=data["documents"], trufor=round(data["auroc"], 4),
+                         trufor_interval=[round(low, 4), round(high, 4)], residual=residual,
+                         delta=round(data["paired_auroc_delta"], 4),
+                         delta_interval=[round(delta_low, 4), round(delta_high, 4)],
+                         recall=round(point["recall"], 4), fpr=round(point["fpr"], 4)))
+    return rows
 
 
 def review_points(development):
@@ -91,10 +116,12 @@ def main():
         raise ValueError("Review the published routing replay before exporting the limits")
     development_gate = next(row for row in development["risk_coverage"] if row["confidence"] == .55)
     shifted_gate = next(row for row in shifted["risk_coverage"] if row["confidence"] == .55)
+    cohorts = [cohort("id", "CORD / SROIE", (.5134, .5063, .0029)),
+               cohort("shifted", "WildReceipt", (.5015, .4863, .0106))]
     data = {
         "sources": {key: source(value) for key, value in SOURCES.items()},
-        "cohorts": [cohort("id", "CORD / SROIE", (.5134, .5063, .0029)),
-                    cohort("shifted", "WildReceipt", (.5015, .4863, .0106))],
+        "cohorts": cohorts,
+        "external_baseline": external_baseline(cohorts, development),
         "reliability": development["reliability"]["bins"],
         "constant_reliability": development["constant_reliability"]["bins"],
         "risk": review_points(development),

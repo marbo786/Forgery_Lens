@@ -104,7 +104,7 @@ All 3,804 receipts in the calibration, validation, test and WildReceipt splits w
 | --- | --- | --- | --- |
 | Validation | 400 | 0.512 [0.498, 0.525] | −0.001 [−0.017, 0.014] |
 | Test | 442 | 0.505 [0.496, 0.513] | −0.009 [−0.021, 0.001] |
-| WildReceipt | 2,672 | 0.819 [0.806, 0.832] | +0.318 [0.304, 0.331] |
+| WildReceipt | 2,672 | 0.819 [0.805, 0.832] | +0.318 [0.304, 0.331] |
 
 Intervals come from 1,000 bootstrap draws over source groups, so each edited receipt is resampled with its original.
 

@@ -49,6 +49,18 @@ Frozen checkpoint: `residual-42`, 927,585 parameters.
 
 The cutoff targets a nominal 5% false-positive rate on receipt calibration data. On XFUND it flags almost everything, genuine or edited. Recall and FPR are measured before confidence gating.
 
+### External baseline: pretrained TruFor
+
+The pinned, pretrained [TruFor](https://github.com/grip-unina/TruFor) forensic model was scored on every receipt in the same splits, with its cutoff fit on calibration only.
+
+| Cohort | Images | TruFor AUROC [95% CI] | Residual-42 AUROC | Paired difference [95% CI] |
+| --- | ---: | ---: | ---: | ---: |
+| CORD/SROIE development | 400 | 0.512 [0.498, 0.525] | 0.513 | −0.001 [−0.017, 0.014] |
+| CORD/SROIE retrospective test | 442 | 0.505 [0.496, 0.513] | 0.513 | −0.009 [−0.021, 0.001] |
+| WildReceipt corpus shift | 2,672 | **0.819** [0.805, 0.832] | 0.502 | **+0.318** [0.304, 0.331] |
+
+TruFor is also at chance in-domain, but it ranks WildReceipt edits well. Its calibrated cutoff does not carry over: it flags only 0.4% of WildReceipt edits. Why the shifted corpus is easier has not been established. XFUND was not scored. See the [full result](docs/NEXT_EXPERIMENTS.md#full-cohort-trufor-result) and [metrics](results/trufor-full-v1/).
+
 ### Training recipes (development, seeds 42 / 17 / 71)
 
 | Recipe | Mean AUROC ± seed SD | Mean AP |
@@ -116,6 +128,7 @@ The historical model only scores an allowlist of fictional specimens and returns
 | Ablations | Controlled three-seed recipe changes | [Ablations](docs/RECEIPT_ABLATIONS.md) |
 | Size and latency | Compression and distillation trade-offs on CPU | [Pareto](docs/RECEIPT_PARETO.md) |
 | Cross-generator | AUROC near 0.5 on matched v1 and v2 edits | [Ledger](docs/SINGLE_IMAGE_RESULTS.md#matched-aiforge-v1-and-v2-receipts) |
+| Hand-crafted baselines | Five-fold DCT 0.517 and ELA 0.515 AUROC against 0.519 for the residual model; both paired intervals span zero | [Follow-up baselines](docs/NEXT_EXPERIMENTS.md#matched-development-baselines) |
 
 A fresh, source-disjoint shift evaluation is [still pending](docs/FRESH_SHIFT_EVALUATION.md).
 
@@ -211,7 +224,7 @@ AI341 Deep Neural Networks · Ghulam Ishaq Khan Institute
 | **Hamza Sami** | Experiments and result recording |
 | **M. Taha** | Documentation and quality assurance |
 
-OpenAI Codex assisted with implementation, experiments, the demo and technical writing. See the [authorship and AI disclosure](docs/AUTHORSHIP_AND_AI_DISCLOSURE.md).
+OpenAI Codex assisted with implementation, experiments, the demo and technical writing. Anthropic's Claude Code assisted with the Phase 5 verification, the full-cohort TruFor run and later documentation and studio updates. See the [authorship and AI disclosure](docs/AUTHORSHIP_AND_AI_DISCLOSURE.md).
 
 ## 📄 License
 

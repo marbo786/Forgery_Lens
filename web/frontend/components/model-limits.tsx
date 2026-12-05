@@ -1,5 +1,5 @@
 import { Check, CircleAlert } from 'lucide-react';
-import type { ResultsData } from '@/lib/results';
+import { limitRows, type ResultsData } from '@/lib/results';
 
 const repository = 'https://github.com/marbo786/Forgery_Lens';
 export const studyLinks = {
@@ -10,29 +10,16 @@ export const studyLinks = {
 
 export function ModelLimits({ data }: { data: ResultsData }) {
   const formatPercent = (value: number) => (value * 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) + '%';
-  const rows = [
-    { label: 'WildReceipt priority recall', ...data.limits.priority_recall, format: formatPercent, atLeast: true },
-    { label: 'WildReceipt macro F1', ...data.limits.shifted_f1, format: (value: number) => value.toFixed(4), atLeast: true },
-    { label: 'Development coverage', ...data.limits.coverage, format: formatPercent, atLeast: true },
-    { label: 'Development accepted error', ...data.limits.accepted_error, format: formatPercent, atLeast: false },
-    { label: 'Estimated reviews per 1,000', ...data.limits.queue_load, format: (value: number) => value.toLocaleString(), atLeast: false },
-    { label: 'WildReceipt ECE', ...data.limits.shifted_ece, format: (value: number) => value.toFixed(4), atLeast: false },
-    { label: 'Development CPU median', ...data.limits.median_ms, format: (value: number) => value + ' ms', atLeast: false },
-    { label: 'Model parameters', ...data.limits.parameters, format: (value: number) => value.toLocaleString(), atLeast: false },
-  ];
+  const rows = limitRows(data.limits);
   return (
     <div className="limits-list">
       <details open><summary>Which targets did the model miss?</summary>
         <div className="limits-table-wrap" tabIndex={0} role="region" aria-label="Measured outcomes and targets" data-lenis-prevent><table className="limits-table">
           <thead><tr><th scope="col">Measure</th><th scope="col">Observed</th><th scope="col">Target</th><th scope="col">Outcome</th></tr></thead>
-          <tbody>{rows.map(row => {
-            const passed = row.observed !== null && (row.atLeast ? row.observed >= row.target : row.observed <= row.target);
-            return <tr key={row.label}>
-              <th scope="row">{row.label}</th><td>{row.observed === null ? 'Undefined' : row.format(row.observed)}</td>
-              <td>{row.atLeast ? '≥' : '≤'} {row.format(row.target)}</td>
-              <td>{passed ? <Check size={15} aria-hidden="true" /> : <CircleAlert size={15} aria-hidden="true" />}{row.observed === null ? 'N/A' : passed ? 'Met' : 'Missed'}</td>
-            </tr>;
-          })}</tbody>
+          <tbody>{rows.map(row => <tr key={row.label}>
+            <th scope="row">{row.label}</th><td>{row.observed}</td><td>{row.target}</td>
+            <td>{row.outcome === 'Met' ? <Check size={15} aria-hidden="true" /> : <CircleAlert size={15} aria-hidden="true" />}{row.outcome}</td>
+          </tr>)}</tbody>
         </table></div>
         <p>Before deferral, the frozen cutoff on WildReceipt found {formatPercent(data.published_shift.binary_recall)} of edits at {formatPercent(data.published_shift.binary_fpr)} genuine false positives. The confidence gate covered {formatPercent(data.published_shift.coverage)} with {formatPercent(data.published_shift.accepted_error)} accepted error. Estimated queue load assumes 1% edit prevalence.</p>
         <a className="inline-link" href={studyLinks.report}>Read the published course report</a>

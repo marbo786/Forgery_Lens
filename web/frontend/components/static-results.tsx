@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { ResultsData } from '@/lib/results';
+import { limitRows, stressConditions, type ResultsData } from '@/lib/results';
 import './results-mosaic.css';
 
 const pct = (value: number) => (value * 100).toFixed(2) + '%';
@@ -32,31 +32,36 @@ function Plot({ points, diagonal = false, x, y }: {
 
 export function StaticResults({data}:{data:ResultsData}) {
   const bins = [...data.reliability.map(b=>({...b,model:'Detector'})),...data.constant_reliability.map(b=>({...b,model:'Constant prevalence'}))];
-  const limits = Object.entries(data.limits).map(([key,{observed,target}])=>{
-    const minimum = ['coverage','priority_recall','shifted_f1'].includes(key);
-    return [key.replaceAll('_',' '), observed ?? 'Undefined', (minimum?'≥ ':'≤ ')+target,
-      observed === null ? 'Undefined' : (minimum ? observed>=target : observed<=target) ? 'Met' : 'Missed'];
-  });
+  const limits = limitRows(data.limits).map(row=>[row.label,row.observed,row.target,row.outcome]);
   const count = (status:string)=>limits.filter(row=>row[3]===status).length;
+  const interval = ([low,high]:number[]) => '['+low.toFixed(4)+', '+high.toFixed(4)+']';
+  const signed = (value:number) => (value>0?'+':'')+value.toFixed(4);
   return <>
     <div className="result-mosaic">
       <Tile title="Cohort AUROC" note="Both retrospective cohorts ranked edited receipts close to chance." headings={['Retrospective cohort','Receipts','AUROC','Macro F1','ECE']} rows={data.cohorts.map(r=>[r.name,r.documents,r.auroc.toFixed(4),r.macro_f1,r.ece])}>
         <div className="cohort-bars">{data.cohorts.map(r=><div key={r.name}><p>{r.name}<b>{r.auroc.toFixed(4)}</b></p><div className="score-track"><i style={{width:pct(r.auroc)}}/></div></div>)}<div className="score-axis"><span>0</span><span>0.5 · Chance</span><span>1</span></div></div>
       </Tile>
       <Tile title="Missed targets" note="Frozen study targets across detection, calibration, and compute." headings={['Measure','Observed','Target','Outcome']} rows={limits}>
-        <strong className="missed-count">{count('Missed')}</strong><p>{count('Met')} met · {count('Undefined')} undefined</p>
+        <strong className="missed-count">{count('Missed')}</strong><p>{count('Met')} met · {count('N/A')} undefined</p>
       </Tile>
       <Tile title="Reliability" note="Development bins. Filled dots show the detector and rings show constant prevalence. The diagonal marks perfect calibration." headings={['Model','Bin','Receipts','Mean estimate','Observed edits']} rows={bins.map(b=>[b.model,b.bin,b.count,pct(b.mean_probability),pct(b.observed_fraction)])}>
         <Plot diagonal points={bins.map(b=>({x:b.mean_probability,y:b.observed_fraction,baseline:b.model==='Constant prevalence'}))} x="estimated probability" y="Observed edit rate"/>
       </Tile>
-      <Tile title="Stress conditions" note={'AUROC on the same '+data.stress_pairs+' development pairs under each condition.'} headings={['Condition','AUROC','Edited recall','False-positive rate']} rows={data.stress.map(r=>[r.id,r.auroc.toFixed(4),pct(r.recall),pct(r.fpr)])}>
-        <div className="stress-bars">{data.stress.map(r=><div key={r.id}><span>{r.id}</span><div className="score-track"><i style={{width:pct(r.auroc)}}/></div><b>{r.auroc.toFixed(3)}</b></div>)}</div>
+      <Tile title="Stress conditions" note={'AUROC on the same '+data.stress_pairs+' development pairs under each condition.'} headings={['Condition','AUROC','Edited recall','False-positive rate']} rows={data.stress.map(r=>[stressConditions[r.id] ?? r.id,r.auroc.toFixed(4),pct(r.recall),pct(r.fpr)])}>
+        <div className="stress-bars">{data.stress.map(r=><div key={r.id}><span>{stressConditions[r.id] ?? r.id}</span><div className="score-track"><i style={{width:pct(r.auroc)}}/></div><b>{r.auroc.toFixed(3)}</b></div>)}</div>
       </Tile>
       <Tile title="Risk and coverage" note="Each point represents a saved development threshold. Error is undefined when no receipts are accepted." headings={['Confidence','Coverage','Accepted error','Reviews','Edits','False flags']} rows={data.risk.map(r=>[pct(r.confidence),pct(r.coverage),r.accepted_error===null?'Undefined':pct(r.accepted_error),r.review_count,r.edits_caught,r.false_flags])}>
         <Plot points={data.risk.flatMap(r=>r.accepted_error===null?[]:[{x:r.coverage,y:r.accepted_error}])} x="coverage" y="Accepted error"/>
       </Tile>
       <Tile title="Size vs. latency" note={'Development measurements at a budget of '+data.review_budget+' reviews.'} headings={['Model','Size (MiB)','Median (ms)','p95 (ms)','Recall']} rows={data.pareto.map(r=>[r.id,r.checkpoint_mib.toFixed(2),r.median_ms.toFixed(1),r.p95_ms.toFixed(1),pct(r.recall)])}>
         <div className="cost-list"><b>Checkpoint</b><b>MiB</b><b>p95 ms</b>{data.pareto.map(r=><div key={r.id}><span>{r.id}</span><strong>{r.checkpoint_mib.toFixed(2)}</strong><strong>{r.p95_ms.toFixed(1)}</strong></div>)}</div>
+      </Tile>
+      <Tile title="External baseline" note="The pretrained TruFor forensic model on the same receipts. It stays at chance in-domain but ranks WildReceipt edits well; its calibrated cutoff still flags almost none of them." headings={['Cohort','Receipts','TruFor AUROC [95% CI]','Residual-42 AUROC','Paired difference [95% CI]','TruFor recall / FPR at cutoff']} rows={data.external_baseline.map(r=>[r.name,r.documents.toLocaleString('en-US'),r.trufor.toFixed(4)+' '+interval(r.trufor_interval),r.residual.toFixed(4),signed(r.delta)+' '+interval(r.delta_interval),pct(r.recall)+' / '+pct(r.fpr)])}>
+        <div className="baseline-bars">{data.external_baseline.map(r=><div key={r.name}>
+          <p>{r.name}<span>{signed(r.delta)}</span></p>
+          <div className="baseline-row"><span>TruFor</span><div className="score-track"><i style={{width:pct(r.trufor)}}/></div><b>{r.trufor.toFixed(4)}</b></div>
+          <div className="baseline-row residual"><span>Residual-42</span><div className="score-track"><i style={{width:pct(r.residual)}}/></div><b>{r.residual.toFixed(4)}</b></div>
+        </div>)}<p className="baseline-key">AUROC from 0 to 1; the dashed line marks chance (0.5). The figure beside each cohort is TruFor minus residual-42.</p></div>
       </Tile>
     </div>
     <details className="static-detail"><summary>Data sources</summary><ul className="static-sources">{Object.values(data.sources).map(s=><li key={s.path}><code>{s.path}</code></li>)}</ul><a className="inline-link" href="/data/results.json">Published results JSON</a></details>

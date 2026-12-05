@@ -7,7 +7,7 @@ import {
   Bar, BarChart, CartesianGrid, ComposedChart, LabelList, Legend, Line, LineChart, ReferenceDot, ReferenceLine,
   ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis,
 } from 'recharts';
-import type { ResultsData } from '@/lib/results';
+import { stressConditions, type ResultsData } from '@/lib/results';
 
 const orange = 'var(--accent)';
 const blue = 'var(--series)';
@@ -27,13 +27,6 @@ const models: Record<string, { short: string; name: string }> = {
   student: { short: 'PatchNet', name: 'Hard-label PatchNet' },
   distilled: { short: 'Distilled', name: 'Distilled PatchNet' },
 };
-const conditions: Record<string, string> = {
-  clean: 'Clean', 'blur-1': 'Blur 0.7 px', 'blur-2': 'Blur 1.6 px',
-  'brightness-1': 'Low light 0.85', 'brightness-2': 'Low light 0.65',
-  'jpeg-1': 'JPEG 78', 'jpeg-2': 'JPEG 42', 'random-occlusion-1': 'Random cover 1',
-  'random-occlusion-2': 'Random cover 2', 'edit-occlusion-1': 'Edit cover 1', 'edit-occlusion-2': 'Edit cover 2',
-};
-
 function Figure({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, amount: .12 });
@@ -54,7 +47,7 @@ export default function ResultsCharts({ data }: { data: ResultsData }) {
   const costLabel = cost === 'p95_ms' ? 'p95 latency (ms)' : 'Checkpoint size (MiB)';
   const stressLabel = stress === 'auroc' ? 'AUROC' : stress === 'recall' ? 'Edited recall' : 'Genuine false-positive rate';
   const pareto = data.pareto.map(row => ({ ...row, ...models[row.id] }));
-  const perturbations = data.stress.map(row => ({ ...row, condition: conditions[row.id] ?? row.id }));
+  const perturbations = data.stress.map(row => ({ ...row, condition: stressConditions[row.id] ?? row.id }));
   const reliability = [
     ...data.reliability.map(bin => ({ probability: bin.mean_probability, observed: bin.observed_fraction, count: bin.count })),
     ...data.constant_reliability.map(bin => ({ probability: bin.mean_probability, baseline: bin.observed_fraction, count: bin.count })),
