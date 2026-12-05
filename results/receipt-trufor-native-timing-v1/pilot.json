@@ -1,0 +1,118 @@
+{
+  "bin_edges_pixels": [
+    250000,
+    600000,
+    1200000,
+    2400000,
+    4800000,
+    9600000
+  ],
+  "cohort_image_counts_by_bin": {
+    "calibration": [
+      0,
+      70,
+      142,
+      50,
+      8,
+      20,
+      0
+    ],
+    "shifted_test": [
+      1686,
+      488,
+      406,
+      68,
+      10,
+      14,
+      0
+    ],
+    "test": [
+      6,
+      102,
+      180,
+      100,
+      10,
+      42,
+      2
+    ],
+    "validation": [
+      4,
+      100,
+      192,
+      62,
+      10,
+      32,
+      0
+    ],
+    "xfund": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      836,
+      0
+    ]
+  },
+  "source": "native-size timing pilot",
+  "successful_or_censored_timings": {
+    "0": {
+      "inference_seconds": 1.8626638000132516,
+      "limit_seconds": 30,
+      "peak_working_set_bytes": 1190318080,
+      "pixels": 151650,
+      "process_wall_seconds": 12.391000000061467,
+      "status": "ok",
+      "target_pixels": 151650
+    },
+    "1": {
+      "inference_seconds": 6.7811691999668255,
+      "limit_seconds": 45,
+      "peak_working_set_bytes": 1927532544,
+      "pixels": 480000,
+      "process_wall_seconds": 17.593999999924563,
+      "status": "ok",
+      "target_pixels": 480000
+    },
+    "2": {
+      "inference_seconds": 12.004330199910328,
+      "limit_seconds": 60,
+      "peak_working_set_bytes": 3129360384,
+      "pixels": 874800,
+      "process_wall_seconds": 22.594000000040978,
+      "status": "ok",
+      "target_pixels": 874800
+    },
+    "3": {
+      "inference_seconds": 23.561066700029187,
+      "limit_seconds": 75,
+      "peak_working_set_bytes": 4562788352,
+      "pixels": 1637624,
+      "process_wall_seconds": 34.01500000001397,
+      "status": "ok",
+      "target_pixels": 1637624
+    },
+    "4": {
+      "inference_seconds": 77.115885599982,
+      "limit_seconds": 90,
+      "peak_working_set_bytes": 8143962112,
+      "pixels": 4191372,
+      "process_wall_seconds": 88.45299999997951,
+      "status": "ok",
+      "target_pixels": 4191372
+    },
+    "5": {
+      "limit_seconds": 120,
+      "process_wall_seconds": 120.25,
+      "status": "wall_clock_timeout",
+      "target_pixels": 8699840
+    },
+    "6": {
+      "limit_seconds": 120,
+      "process_wall_seconds": 120.18799999996554,
+      "status": "wall_clock_timeout",
+      "target_pixels": 12192768
+    }
+  },
+  "threads": 4
+}

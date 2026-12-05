@@ -20,6 +20,7 @@ from research.data import ManifestDocuments
 from research.manifest import file_sha256
 from research.patch_data import load_pair, rgb_crop, tile_boxes
 from research.receipt.protocol import verify_groups
+from research.seeding import seed_everything
 
 SIDE = 112
 MODES = ("frozen", "partial", "full", "residual", "whole")
@@ -118,7 +119,7 @@ def training_data(documents, fraction, mode):
 
 
 def train(args, prepared=None):
-    torch.manual_seed(args.seed)
+    seed_everything(args.seed, args.threads)
     if prepared is None:
         verify_groups(args.manifest)
         data = ManifestDocuments(args.manifest, args.root, "train")
@@ -167,6 +168,7 @@ def train(args, prepared=None):
         "trained_groups": used, "training_examples": len(y), "positive_examples": int(y.sum()),
         "batch_size": args.batch_size, "threads": args.threads, "losses": losses,
         "checkpoint_rule": "final epoch", "adamw_weight_decay": weight_decay, "trainable_tail": trainable_tail,
+        "deterministic_algorithms": torch.are_deterministic_algorithms_enabled(),
         "weighted_bce": weighted_bce, "brightness_gains": list(brightness_gains),
         "parameters": sum(value.numel() for value in model.parameters()),
         "updated_parameter_tensors": len(changed), "fit_seconds": perf_counter() - start,

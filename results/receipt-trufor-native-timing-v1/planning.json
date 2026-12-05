@@ -1,0 +1,16 @@
+{
+  "assumed_inference_seconds_per_image_in_censored_bins": 110,
+  "cuda_available_in_local_environment": false,
+  "interpretation": "Planning scenario, not a measured runtime, lower bound, or completion guarantee.",
+  "legacy_calibration_rows_without_provenance": 30,
+  "pilot_sha256": "0864da1d5be49081fddd853c60cf00e491c392529593fcdd7c9a4573b3f68d7f",
+  "scenario_hours_by_cohort": {
+    "calibration": 1.7150769867184055,
+    "shifted_test": 4.232425330325431,
+    "test": 3.008583389773137,
+    "validation": 2.42842887916143,
+    "xfund": 25.544444444444444
+  },
+  "scenario_hours_total": 36.928959030422845,
+  "verified_reusable_full_cohort_rows": 0
+}

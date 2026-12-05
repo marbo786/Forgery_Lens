@@ -7,7 +7,7 @@ api/**
 !api/imaging.py
 !api/main.py
 !api/signal.py
-!api/requirements.txt
+!api/requirements.lock
 !release/
 release/**
 !release/model.npz

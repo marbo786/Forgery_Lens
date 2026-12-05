@@ -21,6 +21,14 @@ SOURCES = {
 }
 
 
+def source(path):
+    """Fingerprint evidence files only: prose edits must not make the published numbers look changed."""
+    entry = {"path": path}
+    if path.startswith("artifacts/"):
+        entry["sha256"] = sha256((ROOT / path).read_bytes()).hexdigest()
+    return entry
+
+
 def read(key):
     return json.loads((ROOT / SOURCES[key]).read_text(encoding="utf-8"))
 
@@ -84,8 +92,7 @@ def main():
     development_gate = next(row for row in development["risk_coverage"] if row["confidence"] == .55)
     shifted_gate = next(row for row in shifted["risk_coverage"] if row["confidence"] == .55)
     data = {
-        "sources": {key: {"path": value, "sha256": sha256((ROOT / value).read_bytes()).hexdigest()}
-                    for key, value in SOURCES.items()},
+        "sources": {key: source(value) for key, value in SOURCES.items()},
         "cohorts": [cohort("id", "CORD / SROIE", (.5134, .5063, .0029)),
                     cohort("shifted", "WildReceipt", (.5015, .4863, .0106))],
         "reliability": development["reliability"]["bins"],
@@ -118,7 +125,8 @@ def main():
         },
     }
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    (OUTPUT / "results.json").write_text(json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    text = json.dumps(data, indent=2, allow_nan=False)
+    (OUTPUT / "results.json").write_text(text + "\n", encoding="utf-8", newline="\r\n")
 
 
 if __name__ == "__main__":

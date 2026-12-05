@@ -37,7 +37,7 @@ jobs:
           python-version: '3.12'
       - run: python scripts/setup.py
       - run: python -c "import torch; assert torch.version.cuda is None"
-      - run: python -m pytest -q -rs --cov=api --cov=research --cov-report=term:skip-covered --cov-fail-under=40
+      - run: python -m pytest -q -rs --cov=api --cov=research --cov-report=term:skip-covered --cov-fail-under=45
   api-python-versions:
     # The full suite runs on 3.12 above; this checks the API on the oldest and newest supported Pythons
     # without the heavy research stack. Research tests skip themselves when torch is absent.

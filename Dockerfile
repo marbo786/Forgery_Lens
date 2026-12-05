@@ -2,8 +2,8 @@
 # current index digest for the tag and replace both the digest and the version in this comment.
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 WORKDIR /app
-COPY api/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+COPY api/requirements.lock /app/requirements.lock
+RUN pip install --no-cache-dir --require-hashes -r requirements.lock
 COPY api /app/api
 COPY release/model.npz release/summary.json release/ablations.json release/calibration.json release/robustness.json /app/release/
 RUN adduser --system --uid 10001 forgerylens

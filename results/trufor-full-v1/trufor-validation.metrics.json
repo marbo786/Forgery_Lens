@@ -1,0 +1,116 @@
+{
+  "documents": 400,
+  "groups": 199,
+  "auroc": 0.511725,
+  "ap": 0.4966656616991221,
+  "paired_spec_count": 200,
+  "within_pair_win_with_half_credit_for_ties": 0.41,
+  "cutoff": 0.9999536275863647,
+  "operating_point": {
+    "confusion": [
+      [
+        198,
+        2
+      ],
+      [
+        198,
+        2
+      ]
+    ],
+    "fpr": 0.01,
+    "recall": 0.01,
+    "precision": 0.5,
+    "macro_f1": 0.34201868666929863,
+    "threshold_ties": 0
+  },
+  "fixed_calibration_95": {
+    "auroc": [
+      0.49799203806406406,
+      0.5251753439464912
+    ],
+    "ap": [
+      0.4890999175009486,
+      0.5070017005629396
+    ],
+    "fpr": [
+      0.0,
+      0.02512562814070352
+    ],
+    "recall": [
+      0.0,
+      0.02512562814070352
+    ],
+    "paired_auroc_delta": [
+      -0.016962669211320412,
+      0.01442698978676272
+    ]
+  },
+  "resampled_calibration_cutoff_95": {
+    "fpr": [
+      0.0,
+      0.07537688442211055
+    ],
+    "recall": [
+      0.0,
+      0.06966044776119402
+    ]
+  },
+  "brier": 0.24803838515674706,
+  "constant_brier": 0.25,
+  "ece": 0.015141845761719452,
+  "constant_ece": 0.0,
+  "risk_coverage": {
+    "0.5": [
+      1.0,
+      0.465
+    ],
+    "0.55": [
+      0.1075,
+      0.3953488372093023
+    ],
+    "0.6": [
+      0.0,
+      null
+    ],
+    "0.7": [
+      0.0,
+      null
+    ],
+    "0.9": [
+      0.0,
+      null
+    ]
+  },
+  "constant_risk_coverage": {
+    "0.5": [
+      1.0,
+      0.5
+    ],
+    "0.55": [
+      0.0,
+      null
+    ],
+    "0.6": [
+      0.0,
+      null
+    ],
+    "0.7": [
+      0.0,
+      null
+    ],
+    "0.9": [
+      0.0,
+      null
+    ]
+  },
+  "paired_auroc_delta": -0.0009124999999999828,
+  "comparator": "artifacts/receipt-study-v1/residual-42/validation.csv",
+  "mean_tile_iou": 0.02198616940873336,
+  "tile_hit_rate": 0.175,
+  "mean_native_mask_iou_at_0_5": 0.13660943623467123,
+  "inference_time_ms_p50_p95": [
+    15195.443000018713,
+    35660.58968500147
+  ],
+  "peak_working_set_bytes": 10913751040
+}

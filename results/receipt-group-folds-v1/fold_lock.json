@@ -1,0 +1,41 @@
+{
+  "assignments_sha256": "074037c3e55ab04c1abf7e4ce02b5a0f09ceb375630854cdd1ddbe2bd83bf3dc",
+  "counts": {
+    "calibration/cord/genuine": 113,
+    "calibration/cord/manipulated": 113,
+    "calibration/sroie/genuine": 32,
+    "calibration/sroie/manipulated": 32,
+    "quarantined/cord/genuine": 94,
+    "quarantined/cord/manipulated": 94,
+    "quarantined/sroie/genuine": 36,
+    "quarantined/sroie/manipulated": 36,
+    "shifted_test/wildreceipt/genuine": 1336,
+    "shifted_test/wildreceipt/manipulated": 1336,
+    "test/cord/genuine": 164,
+    "test/cord/manipulated": 164,
+    "test/sroie/genuine": 57,
+    "test/sroie/manipulated": 57,
+    "train/cord/genuine": 464,
+    "train/cord/manipulated": 464,
+    "train/sroie/genuine": 121,
+    "train/sroie/manipulated": 121,
+    "validation/cord/genuine": 146,
+    "validation/cord/manipulated": 146,
+    "validation/sroie/genuine": 54,
+    "validation/sroie/manipulated": 54,
+    "xfund/xfund/genuine": 418,
+    "xfund/xfund/manipulated": 418
+  },
+  "folds": 5,
+  "image_hashes_sha256": "f0c6d5dbdda6555db55b1fb4313d8353cc41098c70019eb44d62f59f5d5bb8ee",
+  "inner_folds": 8,
+  "protocol": "receipt-group-folds-v1",
+  "receipt_manifest_sha256": "1c395905027f9cd2e88489c26a5e741627697898dda10357490bcf8abb1f4f65",
+  "seed": 42,
+  "training_seeds": [
+    17,
+    42,
+    71
+  ],
+  "xfund_manifest_sha256": "290d1d67641cd22c866871e70960f58834cb701296761255f6d979dc91f07fb5"
+}
