@@ -1,6 +1,6 @@
 # Phase 5 proposal — receipt edit detection
 
-**Status:** Plan approved. The fold audit and [matched development baselines](#matched-development-baselines) are complete. The [full-cohort TruFor comparison](#full-cohort-trufor-result) is complete for the receipt splits; XFUND remains unscored. The new model families, generator shifts, and expanded stress evaluation await their run approvals. The [current model card](MODEL_CARD.md), [course requirements](REQUIREMENTS.md), and [independent audit](SINGLE_IMAGE_INDEPENDENT_AUDIT.md) are the starting evidence.
+**Status:** Plan approved. The fold audit and [matched development baselines](#matched-development-baselines) are complete. The [full-cohort TruFor comparison](#full-cohort-trufor-result) is complete for the receipt splits; XFUND remains unscored. A [dense mask-supervised detector](#dense-mask-supervised-detector) lifts CORD/SROIE AUROC to about 0.80 but misses most review targets. The remaining model families, generator shifts, and expanded stress evaluation await their run approvals. The [current model card](MODEL_CARD.md), [course requirements](REQUIREMENTS.md), and [independent audit](SINGLE_IMAGE_INDEPENDENT_AUDIT.md) are the starting evidence.
 
 ## Data roles and exposure
 
@@ -109,3 +109,36 @@ All 3,804 receipts in the calibration, validation, test and WildReceipt splits w
 Intervals come from 1,000 bootstrap draws over source groups, so each edited receipt is resampled with its original.
 
 TruFor matches residual-42 at chance on the in-distribution splits and wins on edited/original pairs only 41% (validation) and 38% (test) of the time, counting ties as half. On WildReceipt it ranks edits well (85% of pairs) and localizes them better (native mask IoU 0.41 against 0.12 to 0.14 in-distribution). Its calibration cutoff does not transfer: at that cutoff it flags 0.4% of WildReceipt edits with no false flags, so a deployed threshold would need WildReceipt-like calibration. Why the shifted corpus is easier is not established; edit size, image source and compression history are candidates to check before reading it as robustness. XFUND remains unscored. [Metrics and provenance](../results/trufor-full-v1/)
+
+## Dense mask-supervised detector
+
+**Why.** Every edited receipt matches its original pixel for pixel outside the edit mask, and the edits are small: a median of 0.4% of a CORD receipt and 1.4% of an SROIE one. The masks therefore give exact tile labels. Residual-42 used one fixed-grid positive tile per edited receipt (585 in all), three epochs, and an input that sharpens the image rather than isolating noise. That leaves very little edit signal to learn from.
+
+**Recipe** (`research/receipt/dense.py`). For each of the 585 training pairs, cut 12 tiles of 112 px around random edit pixels with up to 36 px of jitter, keeping tiles that hold enough of the mask. Pair each with the same box from the untouched original and with one random box from the original. That gives 21,051 tiles, a third of them edited. The network is the same ImageNet-initialized MobileNetV3-Small with 927,585 parameters. It reads a high-pass residual (image minus a 5×5 box blur, scaled by 4) and max-pools spatially, so a small edit is not averaged away. Training runs six epochs with a one-cycle schedule, flips and 90° rotations, and class-weighted BCE. Inference scores 112 px tiles at a 56 px stride and averages the top three. Platt scaling and the nominal 5% cutoff are fit on each seed's calibration scores.
+
+**Protocol.** The recipe was fixed after one single-seed pilot on the validation split, which reached 0.797 AUROC. Seeds 17, 42 and 71 were trained on the train split and scored on calibration and validation. A lock recorded the recipe, code and three checkpoint digests before the reserved test and WildReceipt splits were scored, once each. The scorer refuses reserved splits without a matching lock. Both reserved splits had been inspected in earlier phases, so these are retrospective comparisons. The full run took about 2.5 hours on the local CPU. [Lock](../results/receipt-dense-v1/lock.json) · [Summary](../results/receipt-dense-v1/summary.json)
+
+| Split | Documents | AUROC, mean ± SD over seeds | Seed 42 AUROC [95% CI] | Seed 42 paired Δ vs residual-42 [95% CI] |
+| --- | ---: | ---: | ---: | ---: |
+| Validation | 400 | 0.793 ± 0.011 | 0.781 [0.748, 0.817] | +0.268 [0.236, 0.302] |
+| Test | 442 | 0.806 ± 0.007 | 0.798 [0.765, 0.831] | +0.285 [0.251, 0.317] |
+| WildReceipt | 2,672 | 0.565 ± 0.003 | 0.561 [0.553, 0.568] | +0.060 [0.052, 0.067] |
+
+Intervals come from 1,000 bootstrap draws over source groups. At the nominal 5% cutoff the test split gives 36% recall at 5.0% FPR (seed means). The top tile touches the edit on 68% of edited test receipts.
+
+**Against the ranked targets** (seed means; routing uses the existing 0.55 confidence gate and the recalibrated 5% cutoff):
+
+| Target | Residual-42 | Dense | Status |
+| --- | ---: | ---: | --- |
+| WildReceipt priority recall ≥ 90% | 0% | 7.2% | Missed |
+| WildReceipt macro F1 ≥ 0.75 | 0.486 | 0.501 | Missed |
+| Development coverage ≥ 50% | 0% | 86.6% | **Met** (was missed) |
+| Development accepted error ≤ 10% | undefined | 27.0% | Missed |
+| Reviews per 1,000 at 1% prevalence ≤ 100 | 105.15 | 53.4 | **Met** (was missed) |
+| WildReceipt ECE ≤ 0.10 | 0.0106 | 0.155 | Missed (was met) |
+| Development CPU median ≤ 100 ms | 156 ms | 551 ms | Missed |
+| Parameters ≤ 25 million | 927,585 | 927,585 | Met |
+
+Three of eight targets are met, up from two. Coverage and queue load now pass because the model is confident about many receipts and its cutoff holds near 5% FPR. The low ECE of residual-42 came from predicting about 0.5 for everything. The dense model's probabilities are informative in-domain (development ECE 0.052) but overconfident on WildReceipt. The latency was measured per receipt during scoring with eight threads, not with the controlled batch-one benchmark used for residual-42. Overlapping tiles quadruple the work, so a coarser stride or a lighter network is the obvious next trade-off.
+
+**What it does not show.** The gain is in-domain. On WildReceipt the dense model improves only slightly, while pretrained TruFor reaches 0.819, so the two models pick up different evidence. No augmentation targets compression or blur, and the stress suite was not rerun. The deployed demo still uses residual-42.

@@ -46,6 +46,9 @@
     },
     "trufor_shifted": {
       "path": "results/trufor-full-v1/trufor-shifted_test.metrics.json"
+    },
+    "dense": {
+      "path": "results/receipt-dense-v1/summary.json"
     }
   },
   "cohorts": [
@@ -115,6 +118,53 @@
       ],
       "recall": 0.0037,
       "fpr": 0.0
+    }
+  ],
+  "follow_up": [
+    {
+      "name": "CORD / SROIE development",
+      "documents": 400,
+      "dense": 0.793,
+      "dense_sd": 0.0108,
+      "dense_seed42": 0.7806,
+      "residual": 0.5126,
+      "delta": 0.268,
+      "delta_interval": [
+        0.2357,
+        0.3016
+      ],
+      "recall": 0.385,
+      "fpr": 0.05
+    },
+    {
+      "name": "CORD / SROIE",
+      "documents": 442,
+      "dense": 0.806,
+      "dense_sd": 0.0072,
+      "dense_seed42": 0.7979,
+      "residual": 0.5134,
+      "delta": 0.2845,
+      "delta_interval": [
+        0.2512,
+        0.3173
+      ],
+      "recall": 0.3635,
+      "fpr": 0.0498
+    },
+    {
+      "name": "WildReceipt",
+      "documents": 2672,
+      "dense": 0.5647,
+      "dense_sd": 0.003,
+      "dense_seed42": 0.5612,
+      "residual": 0.5015,
+      "delta": 0.0597,
+      "delta_interval": [
+        0.0519,
+        0.0667
+      ],
+      "recall": 0.0724,
+      "fpr": 0.0327
     }
   ],
   "reliability": [

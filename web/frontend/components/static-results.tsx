@@ -63,6 +63,13 @@ export function StaticResults({data}:{data:ResultsData}) {
           <div className="baseline-row residual"><span>Residual-42</span><div className="score-track"><i style={{width:pct(r.residual)}}/></div><b>{r.residual.toFixed(4)}</b></div>
         </div>)}<p className="baseline-key">AUROC from 0 to 1; the dashed line marks chance (0.5). The figure beside each cohort is TruFor minus residual-42.</p></div>
       </Tile>
+      <Tile title="Follow-up: dense detector" note="The same network retrained on mask-guided tiles with a high-pass input, three seeds, locked before the test and WildReceipt splits were scored. It ranks CORD/SROIE edits well but gains little on WildReceipt. The demo still uses residual-42." headings={['Cohort','Receipts','Dense AUROC (mean ± SD, 3 seeds)','Residual-42 AUROC','Seed-42 paired difference [95% CI]','Dense recall / FPR at 5% cutoff']} rows={data.follow_up.map(r=>[r.name,r.documents.toLocaleString('en-US'),r.dense.toFixed(4)+' ± '+r.dense_sd.toFixed(4),r.residual.toFixed(4),signed(r.delta)+' '+interval(r.delta_interval),pct(r.recall)+' / '+pct(r.fpr)])}>
+        <div className="baseline-bars">{data.follow_up.map(r=><div key={r.name}>
+          <p>{r.name}<span>{signed(r.delta)}</span></p>
+          <div className="baseline-row dense"><span>Dense</span><div className="score-track"><i style={{width:pct(r.dense)}}/></div><b>{r.dense.toFixed(4)}</b></div>
+          <div className="baseline-row residual"><span>Residual-42</span><div className="score-track"><i style={{width:pct(r.residual)}}/></div><b>{r.residual.toFixed(4)}</b></div>
+        </div>)}<p className="baseline-key">AUROC from 0 to 1; the dashed line marks chance (0.5). Dense bars show the mean of three seeds; the figure beside each cohort is the seed-42 dense minus residual-42 difference.</p></div>
+      </Tile>
     </div>
     <details className="static-detail"><summary>Data sources</summary><ul className="static-sources">{Object.values(data.sources).map(s=><li key={s.path}><code>{s.path}</code></li>)}</ul><a className="inline-link" href="/data/results.json">Published results JSON</a></details>
   </>;

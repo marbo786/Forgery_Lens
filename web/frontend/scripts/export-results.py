@@ -21,6 +21,7 @@ SOURCES = {
     "trufor_validation": "results/trufor-full-v1/trufor-validation.metrics.json",
     "trufor_test": "results/trufor-full-v1/trufor-test.metrics.json",
     "trufor_shifted": "results/trufor-full-v1/trufor-shifted_test.metrics.json",
+    "dense": "results/receipt-dense-v1/summary.json",
 }
 
 
@@ -64,6 +65,26 @@ def external_baseline(cohorts, development):
                          delta=round(data["paired_auroc_delta"], 4),
                          delta_interval=[round(delta_low, 4), round(delta_high, 4)],
                          recall=round(point["recall"], 4), fpr=round(point["fpr"], 4)))
+    return rows
+
+
+def follow_up(cohorts, development):
+    """The dense mask-supervised detector: seed mean and spread, plus the seed-42 pairing with residual-42."""
+    published = {cohort["name"]: cohort["auroc"] for cohort in cohorts}
+    published["CORD / SROIE development"] = round(development["auroc"], 4)
+    dense = read("dense")
+    rows = []
+    for role, name in (("validation", "CORD / SROIE development"), ("test", "CORD / SROIE"),
+                       ("shifted_test", "WildReceipt")):
+        mean, seed = dense["mean_over_seeds"][role], dense["seeds"]["seed-42"][role]
+        residual = round(seed["auroc"] - seed["paired_delta_vs_residual_42"], 4)
+        if residual != published[name]:
+            raise ValueError(f"dense {role} comparator differs from the published residual-42 AUROC")
+        rows.append(dict(name=name, documents=seed["documents"], dense=round(mean["auroc"]["mean"], 4),
+                         dense_sd=round(mean["auroc"]["sample_sd"], 4), dense_seed42=round(seed["auroc"], 4),
+                         residual=residual, delta=round(seed["paired_delta_vs_residual_42"], 4),
+                         delta_interval=[round(value, 4) for value in seed["paired_delta_95"]],
+                         recall=round(mean["recall_at_5pct"]["mean"], 4), fpr=round(mean["fpr_at_5pct"]["mean"], 4)))
     return rows
 
 
@@ -122,6 +143,7 @@ def main():
         "sources": {key: source(value) for key, value in SOURCES.items()},
         "cohorts": cohorts,
         "external_baseline": external_baseline(cohorts, development),
+        "follow_up": follow_up(cohorts, development),
         "reliability": development["reliability"]["bins"],
         "constant_reliability": development["constant_reliability"]["bins"],
         "risk": review_points(development),

@@ -1,0 +1,34 @@
+{
+  "run": "receipt-dense-v1",
+  "recipe": {
+    "side": 112,
+    "inference_stride": 56,
+    "crops_per_pair": 12,
+    "jitter": 36,
+    "min_mask_pixels": 600,
+    "min_mask_fraction": 0.3,
+    "highpass_kernel": 5,
+    "highpass_gain": 4.0,
+    "epochs": 6,
+    "batch_size": 128,
+    "head_lr": 0.001,
+    "feature_lr": 0.0003,
+    "weight_decay": 0.01,
+    "top_k": 3
+  },
+  "code_sha256": "1c30c9fe4c5373c8862a2fb0f5a6c41c5b02f7b1386fddea18e1915ae6faca5c",
+  "manifest_sha256": "1c395905027f9cd2e88489c26a5e741627697898dda10357490bcf8abb1f4f65",
+  "checkpoints": {
+    "seed-17": "ea20bdbb58a14f2a2836b4a1374a4e26f06c080a692d046261030d57dd3ea82a",
+    "seed-42": "cd3bee9383fd7e009f0d50d708b3dee593d8ff13ddea9a6b9021bcdaabb7bcdc",
+    "seed-71": "6aa86eb224b294d14627fd7f8ae5420610a04578ec51fcbb88c184fcfc4dfa29"
+  },
+  "calibration_role": "calibration",
+  "selection_role": "validation",
+  "reserved_roles": [
+    "test",
+    "shifted_test"
+  ],
+  "operating_rule": "Platt scaling and genuine-quantile cutoffs fit on calibration; strict logit > cutoff",
+  "note": "Recipe fixed from a single-seed validation pilot; reserved splits are scored once after this lock."
+}

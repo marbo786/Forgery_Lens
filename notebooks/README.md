@@ -3,7 +3,7 @@
 | Notebook | Course deliverable | What it shows |
 | --- | --- | --- |
 | [01 Data and baseline](01_data_and_baseline.ipynb) | 2. Data analysis and baseline | Splits, leakage control and balance; the frozen detector in-distribution versus shifted; the transfer-learning baseline; the pretrained TruFor external baseline |
-| [02 Ablations and efficiency](02_ablations_and_efficiency.ipynb) | 3. Ablation and efficiency study | Five single-factor ablations over three seeds; INT8 quantization and distillation on a size/latency Pareto plot |
+| [02 Ablations and efficiency](02_ablations_and_efficiency.ipynb) | 3. Ablation and efficiency study | Five single-factor ablations over three seeds; INT8 quantization and distillation on a size/latency Pareto plot; the dense mask-supervised follow-up |
 | [03 Robustness, calibration and failures](03_robustness_calibration_failures.ipynb) | 4. Robustness, calibration, OOD and failure analysis | Stress degradation, out-of-distribution inputs, reliability and the rejection gate, attribution checks and five failure cases |
 | [TruFor full-cohort run](trufor_full_colab.ipynb) | External baseline | Scores every receipt with the pinned TruFor checkpoint on a Colab GPU (needs the private data) |
 

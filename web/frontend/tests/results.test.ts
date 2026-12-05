@@ -29,4 +29,15 @@ describe('published results', () => {
       expect(row.trufor).toBeLessThanOrEqual(row.trufor_interval[1]);
     }
   });
+
+  it('pairs the dense follow-up with the same residual-42 AUROCs', () => {
+    const baseline = Object.fromEntries(data.external_baseline.map(row => [row.name, row.residual]));
+    expect(data.follow_up.map(row => row.name)).toEqual(data.external_baseline.map(row => row.name));
+    for (const row of data.follow_up) {
+      expect(row.dense_seed42 - row.delta).toBeCloseTo(row.residual, 3);
+      expect(row.residual).toBe(baseline[row.name]);
+      expect(row.delta_interval[0]).toBeLessThanOrEqual(row.delta);
+      expect(row.delta).toBeLessThanOrEqual(row.delta_interval[1]);
+    }
+  });
 });

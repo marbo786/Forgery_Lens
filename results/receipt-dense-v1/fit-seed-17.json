@@ -1,0 +1,51 @@
+{
+  "mode": "dense",
+  "seed": 17,
+  "recipe": {
+    "side": 112,
+    "inference_stride": 56,
+    "crops_per_pair": 12,
+    "jitter": 36,
+    "min_mask_pixels": 600,
+    "min_mask_fraction": 0.3,
+    "highpass_kernel": 5,
+    "highpass_gain": 4.0,
+    "epochs": 6,
+    "batch_size": 128,
+    "head_lr": 0.001,
+    "feature_lr": 0.0003,
+    "weight_decay": 0.01,
+    "top_k": 3
+  },
+  "training_pairs": 585,
+  "training_tiles": 21060,
+  "positive_tiles": 7020,
+  "losses": [
+    1.0832996534486101,
+    0.7353729272500062,
+    0.5639279632826476,
+    0.4684349059209525,
+    0.40970554939362397,
+    0.3846973736911078
+  ],
+  "checkpoint_rule": "final epoch",
+  "parameters": 927585,
+  "threads": 8,
+  "tile_build_seconds": 91.48485599999549,
+  "epoch_seconds": [
+    232.93340819998411,
+    252.70122850002372,
+    177.73237640000298,
+    168.7720403999847,
+    191.94837779999943,
+    237.48152339999797
+  ],
+  "deterministic_algorithms": true,
+  "code_sha256": "1c30c9fe4c5373c8862a2fb0f5a6c41c5b02f7b1386fddea18e1915ae6faca5c",
+  "training_manifest_sha256": "1c395905027f9cd2e88489c26a5e741627697898dda10357490bcf8abb1f4f65",
+  "initial_weights_sha256": "047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f",
+  "checkpoint_sha256": "ea20bdbb58a14f2a2836b4a1374a4e26f06c080a692d046261030d57dd3ea82a",
+  "torch": "2.12.0+cpu",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0"
+}

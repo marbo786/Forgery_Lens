@@ -227,6 +227,42 @@ plt.tight_layout()'''),
     md("""
 **Reading.** Every design found the same 21 edits at the 40-review budget, so recall cannot separate them and the trade-off is size and latency. Both PatchNet students dominate both residual variants on size. INT8 shrank the file but was *slower* end to end on this CPU and changed decisions on a full replay, so quantization is dominated here. Only the students met the 100 ms median target. Distillation itself gave no measurable recall benefit over the hard-label student.
 """),
+    md("""
+## Improvement: dense mask supervision
+
+Edited receipts match their originals outside the edit mask, so each mask gives exact tile labels. The selected recipe saw one fixed-grid positive tile per pair. Run `receipt-dense-v1` keeps the network but trains on 21,051 mask-guided tiles: each edit tile is paired with the same tile from the original, plus a random genuine tile. It uses a high-pass input and scores overlapping tiles. Three seeds were locked by checkpoint digest before the test and WildReceipt splits were scored once.
+"""),
+    code('''dense = load("receipt-dense-v1/summary.json")
+roles = {"validation": "CORD/SROIE development", "test": "CORD/SROIE test", "shifted_test": "WildReceipt"}
+rows = []
+for role, name in roles.items():
+    m, s42 = dense["mean_over_seeds"][role], dense["seeds"]["seed-42"][role]
+    low, high = s42["paired_delta_95"]
+    rows.append((name, f"{m['auroc']['mean']:.3f} ± {m['auroc']['sample_sd']:.3f}",
+                 f"{s42['paired_delta_vs_residual_42']:+.3f} [{low:+.3f}, {high:+.3f}]",
+                 f"{m['recall_at_5pct']['mean']:.1%} / {m['fpr_at_5pct']['mean']:.1%}",
+                 f"{m['gate_coverage']['mean']:.1%}", f"{m['ece']['mean']:.3f}"))
+table(rows, ["Cohort", "AUROC (3 seeds)", "Seed-42 Δ vs residual-42", "Recall / FPR at 5%",
+             "Coverage at 0.55", "ECE"])
+print(f"Reviews per 1,000 at 1% prevalence: {dense['mean_over_seeds']['queue_per_1000']['mean']:.1f}")
+assert round(dense["mean_over_seeds"]["test"]["auroc"]["mean"], 3) == 0.806
+assert round(dense["mean_over_seeds"]["shifted_test"]["auroc"]["mean"], 3) == 0.565'''),
+    code('''residual = [0.5126, 0.5134, 0.5015]
+dense_auroc = [dense["mean_over_seeds"][r]["auroc"]["mean"] for r in roles]
+dense_sd = [dense["mean_over_seeds"][r]["auroc"]["sample_sd"] for r in roles]
+fig, ax = plt.subplots(figsize=(6.5, 3))
+x = range(len(roles))
+ax.bar([i - 0.2 for i in x], residual, width=0.4, label="Residual-42 (frozen)", color="#7a7a72")
+ax.bar([i + 0.2 for i in x], dense_auroc, yerr=dense_sd, width=0.4, label="Dense, 3 seeds", color="#2f6f3e")
+ax.axhline(0.5, color="black", lw=0.8, ls=":")
+ax.set_xticks(list(x), list(roles.values()))
+ax.set_ylim(0.4, 0.9)
+ax.set_ylabel("AUROC")
+ax.legend(loc="upper right", fontsize=8)
+plt.tight_layout()'''),
+    md("""
+**Reading.** Supervising with the masks moves in-domain ranking from chance to about 0.80, and the gain holds on the retrospective test that was scored only after the lock. Coverage at the 0.55 gate rises from 0% to about 87%, and the review queue falls to about 53 per 1,000, which meets two targets that were missed before. The gain on WildReceipt is small, and the model is overconfident there (ECE 0.155), so the shifted-calibration target that the near-constant residual model passed is now missed. Overlapping tiles make scoring about 3.5× slower. The recipe came from a single-seed validation pilot.
+"""),
 ])
 
 robustness = notebook([
