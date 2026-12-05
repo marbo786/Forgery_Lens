@@ -2,10 +2,13 @@ import csv
 import json
 from types import SimpleNamespace
 
-import numpy as np
-from PIL import Image
 import pytest
+
+pytest.importorskip("torch")
+
+import numpy as np
 import torch
+from PIL import Image
 
 from research.receipt import dense
 

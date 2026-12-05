@@ -2,6 +2,9 @@ import csv
 import json
 
 import numpy as np
+import pytest
+
+pytest.importorskip("sklearn")
 
 from research.receipt import dense_report
 
