@@ -53,11 +53,11 @@ Historical artifacts retained in the workspace include the synthetic release und
 | Symmetric perturbation screen, full RGB seed 42 | Completed | Same 24 development groups and frozen calibration across 12 conditions. Clean AUROC 0.5139 and combined AUROC 0.5165. |
 | FP32 and oneDNN INT8 | Completed | Development AUROC 0.5107 and 0.5009. Quantized convolution and linear operators were present. |
 | Matched PatchNet distillation control | Completed | Hard-label student 0.5062 AUROC. Distilled student 0.5017. Distillation delta −0.0046 [−0.0122, 0.0021]. |
-| TruFor official inference | CPU panel verified | A fresh run reproduced all 80 official panel document scores within 0.00000036 and all highest-scoring tile boxes. See the independent audit for full-cohort status. |
+| TruFor official inference | Panel verified; full receipt cohort complete | A fresh run reproduced all 80 official panel document scores within 0.00000036 and all highest-scoring tile boxes. On all 3,804 receipts, TruFor reached 0.512 / 0.505 AUROC on development / historical test and 0.819 on WildReceipt. See the [full-cohort result](NEXT_EXPERIMENTS.md#full-cohort-trufor-result). |
 | Matched AIForge cross-generator evaluation | Completed, retrospective | 179 matched edit specs in 178 source groups. AUROC was near 0.5 for both versions. Paired intervals included zero in both historical splits. |
 | External single-image confirmation | Pending authorized data | The [fresh shift evidence status](FRESH_SHIFT_EVALUATION.md) records the intake requirements. The local XFUND form probe measures a same-release category and corpus shift under the frozen receipt policy. |
 | Physical trusted-reference acquisition | Blocked | No rights-cleared set with recaptures, localized edits, legitimate revisions, wrong references, and device/session metadata was available. The existing Phase F evaluation contract and collection protocol are ready. |
-| DCT, ELA and additional branches | Unexecuted | The matched controls showed little practical separation. Applying further complexity would precede comparison with an official external baseline. |
+| DCT, ELA and additional branches | DCT and ELA completed; branches unexecuted | Five-fold development AUROC 0.517 (DCT) and 0.515 (ELA) against 0.519 for the residual model, with paired intervals spanning zero. See the [matched baselines](NEXT_EXPERIMENTS.md#matched-development-baselines). Additional branches remain unexecuted. |
 
 ### Three-seed development comparison
 
