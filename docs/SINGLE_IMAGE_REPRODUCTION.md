@@ -237,5 +237,66 @@ python -m research.receipt.repeat_timing --manifest $manifest --assets $assets -
 
 The whole-image pilot uses a randomly initialized width-16 CNN with document labels, no residual input, eight fixed epochs, and seed 42. Its common development evaluation and paired source-bootstrap difference use the same IDs and groups as the frozen residual model. The matched PatchNet pilot uses two freshly initialized students with identical seed, batches, optimizer, and inference. One adds a pairwise softplus loss on the annotated edit relative to the genuine and off-edit tiles. Neither experiment opens a shifted image.
 
+## Reproduce the Phase 6 dense follow-ups
+
+These commands rebuild the dense detector, its TruFor ensemble and the two latency studies. Run them in the pinned receipt environment after preparing the contained corpus. Each command refuses to overwrite an existing output, and the scorers refuse `test` and `shifted_test` without a lock that matches the code and checkpoints. Keep the order below: validation first, then the lock, then the reserved splits once. The full dense run took about 2.5 hours on an 8-thread CPU, and the stride rescoring took 23 minutes. Results are explained in the [follow-up record](NEXT_EXPERIMENTS.md#dense-mask-supervised-detector).
+
+Bash
+
+```bash
+M='artifacts/receipt-protocol-v1-contained/manifest.csv'
+R='data/aiforge/assets'
+W='artifacts/torch-cache/hub/checkpoints/mobilenet_v3_small-047dcff4.pth'
+# Dense detector: train three seeds, score development splits, lock, then score reserved splits once
+for s in 17 42 71; do
+  python -m research.receipt.dense train --manifest $M --root $R --weights $W --seed $s --output runs/receipt-dense-v1/seed-$s
+  for split in calibration validation; do
+    python -m research.receipt.dense score --checkpoint runs/receipt-dense-v1/seed-$s --manifest $M --root $R --split $split --output runs/receipt-dense-v1/seed-$s/$split.csv
+  done
+done
+python -m research.receipt.dense lock runs/receipt-dense-v1/seed-17 runs/receipt-dense-v1/seed-42 runs/receipt-dense-v1/seed-71 --manifest $M --output runs/receipt-dense-v1/lock.json
+for s in 17 42 71; do for split in test shifted_test; do
+  python -m research.receipt.dense score --checkpoint runs/receipt-dense-v1/seed-$s --manifest $M --root $R --split $split --lock runs/receipt-dense-v1/lock.json --output runs/receipt-dense-v1/seed-$s/$split.csv
+done; done
+python -m research.receipt.dense_report runs/receipt-dense-v1 runs/receipt-dense-v1/summary.json
+# TruFor ensemble: needs the full-cohort TruFor score files in runs/receipt-trufor-full-v2
+python -m research.receipt.ensemble validation
+python -m research.receipt.ensemble held-out
+# 112 px stride: same checkpoints, its own lock
+python -m research.receipt.dense_stride lock runs/receipt-dense-v1/seed-17 runs/receipt-dense-v1/seed-42 runs/receipt-dense-v1/seed-71 --manifest $M --output runs/receipt-dense-stride112-v1/lock.json
+python -m research.receipt.dense_stride score --checkpoint runs/receipt-dense-v1/seed-42 --manifest $M --root $R --split test --lock runs/receipt-dense-stride112-v1/lock.json --output runs/receipt-dense-stride112-v1/seed-42/test.csv
+# Int8 pilot (validation only): fp32, frozen and int8 modes
+for mode in fp32 frozen int8; do
+  python -m research.receipt.dense_int8 --checkpoint runs/receipt-dense-v1/seed-42 --manifest $M --root $R --split validation --mode $mode --output runs/receipt-dense-int8-v1/seed-42/validation-$mode.csv
+done
+```
+
+PowerShell
+
+```powershell
+$M = 'artifacts/receipt-protocol-v1-contained/manifest.csv'
+$R = 'data/aiforge/assets'
+$W = 'artifacts/torch-cache/hub/checkpoints/mobilenet_v3_small-047dcff4.pth'
+foreach ($s in 17, 42, 71) {
+  python -m research.receipt.dense train --manifest $M --root $R --weights $W --seed $s --output runs/receipt-dense-v1/seed-$s
+  foreach ($split in 'calibration', 'validation') {
+    python -m research.receipt.dense score --checkpoint runs/receipt-dense-v1/seed-$s --manifest $M --root $R --split $split --output runs/receipt-dense-v1/seed-$s/$split.csv
+  }
+}
+python -m research.receipt.dense lock runs/receipt-dense-v1/seed-17 runs/receipt-dense-v1/seed-42 runs/receipt-dense-v1/seed-71 --manifest $M --output runs/receipt-dense-v1/lock.json
+foreach ($s in 17, 42, 71) { foreach ($split in 'test', 'shifted_test') {
+  python -m research.receipt.dense score --checkpoint runs/receipt-dense-v1/seed-$s --manifest $M --root $R --split $split --lock runs/receipt-dense-v1/lock.json --output runs/receipt-dense-v1/seed-$s/$split.csv
+} }
+python -m research.receipt.dense_report runs/receipt-dense-v1 runs/receipt-dense-v1/summary.json
+python -m research.receipt.ensemble validation
+python -m research.receipt.ensemble held-out
+python -m research.receipt.dense_stride lock runs/receipt-dense-v1/seed-17 runs/receipt-dense-v1/seed-42 runs/receipt-dense-v1/seed-71 --manifest $M --output runs/receipt-dense-stride112-v1/lock.json
+foreach ($mode in 'fp32', 'frozen', 'int8') {
+  python -m research.receipt.dense_int8 --checkpoint runs/receipt-dense-v1/seed-42 --manifest $M --root $R --split validation --mode $mode --output runs/receipt-dense-int8-v1/seed-42/validation-$mode.csv
+}
+```
+
+The stride scorer takes the same `score` arguments as the dense scorer: repeat it for every seed and split, as shown for seed 42 in the Bash block. Its summary and the paired comparison with the 56 px stride come from `dense_report.summarize` applied to the stride run folder. Copy only the aggregate JSON files into `results/`. Per-receipt CSVs and checkpoints stay local.
+
 The course paper's editable source is [ForgeryLens_Technical_Report.tex](ForgeryLens_Technical_Report.tex). With IEEEtran, graphicx, booktabs, and url installed, compile from the docs directory using `latexmk -pdf ForgeryLens_Technical_Report.tex`. Its figures use relative paths under `figures/`. The separate [historical synthetic report](archive/ForgeryLens_Historical_Synthetic_Report.pdf) is reproduced by the earlier release command in the README.
 
