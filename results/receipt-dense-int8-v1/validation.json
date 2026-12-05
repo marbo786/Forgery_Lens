@@ -1,0 +1,44 @@
+{
+  "run": "receipt-dense-int8-v1",
+  "stage": "validation pilot (seed 42 only)",
+  "split": "validation",
+  "documents": 400,
+  "inference_stride": 112,
+  "fp32_blocks": [
+    "0",
+    "1"
+  ],
+  "calibration_receipts": 32,
+  "tiles_per_receipt": 32,
+  "quantization": "FX graph mode static, onednn default qconfig",
+  "torch": "2.12.0+cpu",
+  "threads": 8,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "code_sha256": "a69b23f1c5308523c70ac1b874cd8ebb7f049a5adb6ca35d46a6085e054433e7",
+  "checkpoint_sha256": "cd3bee9383fd7e009f0d50d708b3dee593d8ff13ddea9a6b9021bcdaabb7bcdc",
+  "locked_stride112_auroc": 0.7564,
+  "modes": {
+    "int8": {
+      "auroc": 0.7399,
+      "logit_corr_vs_locked_stride112": 0.964,
+      "median_ms": 142.3,
+      "p90_ms": 526.1,
+      "same_box_as_fp32": 0.642
+    },
+    "frozen": {
+      "auroc": 0.7564,
+      "logit_corr_vs_locked_stride112": 1.0,
+      "median_ms": 148.7,
+      "p90_ms": 559.1,
+      "same_box_as_fp32": 1.0
+    },
+    "fp32": {
+      "auroc": 0.7564,
+      "logit_corr_vs_locked_stride112": 1.0,
+      "median_ms": 162.3,
+      "p90_ms": 546.7,
+      "same_box_as_fp32": 1.0
+    }
+  },
+  "decision": "Not adopted; reserved splits not scored."
+}
