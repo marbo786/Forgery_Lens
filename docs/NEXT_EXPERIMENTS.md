@@ -180,3 +180,25 @@ Seed means ± SD. All three test differences have 95% source-group bootstrap int
 **Against the targets.** Still three of eight. Development median latency falls to 144 ms, which still misses 100 ms. Development coverage (80.2%) and reviews per 1,000 (55.6) still pass. WildReceipt ECE improves from 0.155 to 0.103, just short of the 0.10 limit. WildReceipt priority recall rises from 7.2% to 10.1%, but only because the fixed cutoff now flags more WildReceipt receipts (5.6% FPR instead of 3.3%).
 
 **Reading.** A 3.8× speed-up costs about 0.057 test AUROC: overlapping tiles matter because small edits often straddle a tile boundary. The p95 latency is dominated by a few very large receipts. Reaching 100 ms probably needs a cap on input resolution or int8 inference, each with its own accuracy check. The 56 px stride stays the reported dense configuration.
+
+## Int8 dense detector at a 112 px stride (negative pilot)
+
+**Question.** At a 112 px stride the dense detector still takes 144 ms per development receipt. Can int8 inference bring it under 100 ms without losing accuracy?
+
+**Method** (`research/receipt/dense_int8.py`). The seed-42 receipt-dense-v1 checkpoint was rescored on the seed-42 validation split at a 112 px stride, in three modes run back to back under the same load:
+
+- `fp32` is the plain stride-112 scorer, re-timed.
+- `frozen` uses the same fp32 features, traced and frozen. It is a lossless control.
+- `int8` statically quantizes the MobileNetV3 features with FX graph mode on the oneDNN engine (the only quantized engine in this CPU build). Activation ranges come from 32 tiles each from the first 32 calibration receipts.
+
+The high-pass input and the max-pooled head stay in fp32. So do the first two feature blocks: quantizing everything dropped the correlation with fp32 logits on calibration tiles to 0.59, and keeping blocks 0–1 in fp32 raised it to 0.93. In a bare benchmark on 256-tile batches, int8 ran the features 1.7× faster than fp32. Reserved splits were not scored. [Pilot](../results/receipt-dense-int8-v1/validation.json)
+
+| Mode | AUROC | Logit correlation | Median ms | p90 ms | Same top tile |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| fp32 | 0.756 | 1.000 | 162 | 547 | 100% |
+| frozen | 0.756 | 1.000 | 149 | 559 | 100% |
+| int8 | 0.740 | 0.964 | 142 | 526 | 64% |
+
+Logit correlation is measured against the locked stride-112 scores. Latency is per receipt, including image decoding, with eight threads.
+
+**Reading.** Int8 costs 0.016 validation AUROC and moves the top tile on about a third of receipts. It saves only 12% at the median. The network takes about 79% of the time per receipt and decoding about 20%, but a median receipt has about 100 tiles, and at that batch size the oneDNN quantized kernels gain little. Freezing the fp32 graph is the only lossless gain, about 8%. Neither mode reaches 100 ms, so int8 is not adopted. The remaining latency option is a smaller or distilled backbone, which needs new training.
