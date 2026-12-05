@@ -1,0 +1,22 @@
+{
+  "primary": "zmean",
+  "code_sha256": "ef1db490c49f7f37999d60e24528f8965436f28ff4f046bb53be6637419bf747",
+  "inputs": {
+    "runs/receipt-dense-v1/seed-17/calibration.csv": "1199cb559204521d4331a37697286a594b1ec1667e5181609d0468f6ba1c5e87",
+    "runs/receipt-trufor-full-v2/trufor-calibration.csv": "ef8d1ba746ed7ad4875709c88ce50e321a8fc1b408f01dedb3d395e165c3d9f3",
+    "runs/receipt-dense-v1/seed-17/validation.csv": "f6bbd47599767ccfed0337cc7c60174f8483e98419472cfb74fbc5f96d44e1af",
+    "runs/receipt-trufor-full-v2/trufor-validation.csv": "d11dd49a6efc7ef6ac9d72556b3f2d44afe4d15327cbb54b27d86f8876b85c5d",
+    "runs/receipt-dense-v1/seed-17/test.csv": "1a331ef2c4cc9ba2d2301574f2ae536c07d3b3f6929d7024add49d2524153bab",
+    "runs/receipt-trufor-full-v2/trufor-test.csv": "263cdb017a22f40490e8f9abaf200b9b1789bdcb820668af34b702a370cdc9a6",
+    "runs/receipt-dense-v1/seed-17/shifted_test.csv": "d23fda5de2fb10b8d3ef92c19fefeabbe7bc95593641f30444ff6304fcdcf8c2",
+    "runs/receipt-trufor-full-v2/trufor-shifted_test.csv": "3d32fffb5001e20e3aa5c6e1accd5ed3eae4eeebe4f9d925be0a26c9259b416f",
+    "runs/receipt-dense-v1/seed-42/calibration.csv": "4ba96a010da34c54b3e7fcf56606a3d2edc2c3c7b5b895db9e4c295164b55482",
+    "runs/receipt-dense-v1/seed-42/validation.csv": "f176db4d6df331c25d3fd408203d24a6eef753e451013ae0f2a983caf498094d",
+    "runs/receipt-dense-v1/seed-42/test.csv": "e568e2fe2c59abc3a74ce731fa77af0c02415f6cbce7e83f5d2b2ba1937ca5fd",
+    "runs/receipt-dense-v1/seed-42/shifted_test.csv": "6af2280ebe6f0d9a351cd2118c7dc61f2b49ab94844875393b31de23a0aaf844",
+    "runs/receipt-dense-v1/seed-71/calibration.csv": "198964a8afdd76614f380e0a34b52a37379bf419625c4f57d2b5bb23418e2b99",
+    "runs/receipt-dense-v1/seed-71/validation.csv": "084b76818e5102dee3854f7faf1ca49bc5fd73c0abc678c6f1b79a071fc6aca7",
+    "runs/receipt-dense-v1/seed-71/test.csv": "fbe0255c3119737f8d041aedff86930761292923a3b286e0e84a16cef372bec9",
+    "runs/receipt-dense-v1/seed-71/shifted_test.csv": "7aac1eb625c750972271a202da37cc1c1297ddfcf5bd24294126fce071fafafe"
+  }
+}
