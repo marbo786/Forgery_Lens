@@ -20,7 +20,7 @@
 </div>
 
 > [!WARNING]
-> **Research prototype. The model performs near chance.** Do not use it for real reimbursement or fraud decisions.
+> **Research prototype.** The frozen study model performs near chance. A follow-up detector reaches about 0.80 AUROC on CORD/SROIE but still misses most review targets. Do not use either for real reimbursement or fraud decisions.
 
 ---
 
@@ -28,7 +28,7 @@
 
 ForgeryLens is an AI341 (Deep Neural Networks) study at GIKI on detecting localized edits in receipt images using [AIForge-Doc v2](https://huggingface.co/datasets/Scam-AI/AIForge-Doc-v2). A residual-enhanced MobileNetV3-Small scores native-resolution tiles, pools the strongest ones into a document score, and highlights its top tile.
 
-The headline result is negative: AUROC stays around **0.50 to 0.53** across the reported detector evaluations below. The project's value is in how that was measured.
+The frozen study result is negative: AUROC stays around **0.50 to 0.53** across the reported detector evaluations below. A follow-up that trains on many mask-guided tiles instead of one per receipt lifts CORD/SROIE AUROC to about **0.80**, with a smaller gain on WildReceipt. The project's value is in how both were measured.
 
 - **Leakage control:** source-grouped splits, with possible cross-split aliases quarantined
 - **Frozen policy:** calibration and cutoffs locked for the holdout probes
@@ -60,6 +60,18 @@ The pinned, pretrained [TruFor](https://github.com/grip-unina/TruFor) forensic m
 | WildReceipt corpus shift | 2,672 | **0.819** [0.805, 0.832] | 0.502 | **+0.318** [0.304, 0.331] |
 
 TruFor is also at chance in-domain, but it ranks WildReceipt edits well. Its calibrated cutoff does not carry over: it flags only 0.4% of WildReceipt edits. Why the shifted corpus is easier has not been established. XFUND was not scored. See the [full result](docs/NEXT_EXPERIMENTS.md#full-cohort-trufor-result) and [metrics](results/trufor-full-v1/).
+
+### Follow-up: dense mask-supervised detector
+
+Edited receipts match their originals outside the edit mask, so the masks give exact tile labels. The same 927,585-parameter network was retrained on 21,051 mask-guided tiles, each edit tile paired with the same tile from the original, using a high-pass input. Three seeds were trained, and the recipe was locked before test and WildReceipt were scored.
+
+| Cohort | Images | AUROC, mean ± SD (3 seeds) | Seed 42 paired difference vs residual-42 [95% CI] |
+| --- | ---: | ---: | ---: |
+| CORD/SROIE development | 400 | 0.793 ± 0.011 | +0.268 [0.236, 0.302] |
+| CORD/SROIE retrospective test | 442 | **0.806** ± 0.007 | **+0.285** [0.251, 0.317] |
+| WildReceipt corpus shift | 2,672 | 0.565 ± 0.003 | +0.060 [0.052, 0.067] |
+
+It meets 3 of the 8 targets, up from 2. Development coverage (86.6%) and queue load (53 reviews per 1,000) now pass. WildReceipt calibration (ECE 0.155) no longer does, and recall, accepted error and latency (551 ms) still miss. See the [full result](docs/NEXT_EXPERIMENTS.md#dense-mask-supervised-detector) and [summary](results/receipt-dense-v1/summary.json).
 
 ### Training recipes (development, seeds 42 / 17 / 71)
 
@@ -208,7 +220,7 @@ Forgery_Lens/
 
 ## ⚠️ Limitations
 
-- Ranking performance is near chance and does not support document decisions.
+- The frozen model ranks near chance. The dense follow-up ranks CORD/SROIE well but transfers weakly to WildReceipt, and neither supports document decisions.
 - The highlighted tile can miss the edit or support a false flag.
 - Unfamiliar-document rejection is unvalidated.
 - The WildReceipt and XFUND cohorts share the same edit generator as the receipt study.

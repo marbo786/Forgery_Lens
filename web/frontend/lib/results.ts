@@ -5,6 +5,8 @@ export type ResultsData = {
   cohorts: { name: string; auroc: number; macro_f1: number; ece: number; documents: number }[];
   external_baseline: { name: string; documents: number; trufor: number; trufor_interval: number[];
     residual: number; delta: number; delta_interval: number[]; recall: number; fpr: number }[];
+  follow_up: { name: string; documents: number; dense: number; dense_sd: number; dense_seed42: number;
+    residual: number; delta: number; delta_interval: number[]; recall: number; fpr: number }[];
   reliability: { bin: number; count: number; mean_probability: number; observed_fraction: number }[];
   constant_reliability: ResultsData['reliability'];
   risk: { confidence: number; coverage: number; accepted_error: number | null;

@@ -51,7 +51,7 @@ export function ActiveNavigation() {
 
   return (
     <header className="site-header" ref={header} data-scroll-header data-scrolled={scrolled}>
-      <p className="research-strip">Research prototype. The model performs near chance. Do not use for real reimbursement or fraud decisions.</p>
+      <p className="research-strip">Research prototype. The demo model performs near chance. Do not use for real reimbursement or fraud decisions.</p>
       <div className="header-inner">
         <nav className="desktop-links" aria-label="Main navigation">{sectionLinks()}</nav>
         <button className="menu-trigger" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded={open}
