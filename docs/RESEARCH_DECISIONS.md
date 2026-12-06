@@ -37,7 +37,7 @@ Preserve reference-aligned SSIM as the classical baseline. Exact pairs were easy
 
 ## Phase 5 verification decision (5 December 2026)
 
-Treat the frozen residual-42 result as verified, not provisional. Every private artifact matched its recorded digest, both exporters regenerate the published numbers byte for byte, and training is fully seeded. Keep the weights private (CC BY-NC-SA 4.0 inheritance). Pretrained TruFor scored at chance in-domain and 0.819 on WildReceipt, so a stronger off-the-shelf model is not a fix for CORD/SROIE. The next model work should target how little edit signal the study's training used. [Audit and fix plan](AUDIT_AND_FIX_PLAN.md#phase-5-reproducibility-and-private-artifacts-ws) · [Full-cohort TruFor](NEXT_EXPERIMENTS.md#full-cohort-trufor-result)
+Treat the frozen residual-42 result as verified, not provisional. Every private artifact matched its recorded digest, both exporters regenerate the published numbers byte for byte, and training is fully seeded. Keep the weights private (CC BY-NC-SA 4.0 inheritance). Pretrained TruFor scored at chance in-domain and 0.819 on WildReceipt, so a stronger off-the-shelf model is not a fix for CORD/SROIE. The next model work should target how little edit signal the study's training used. [Full-cohort TruFor](NEXT_EXPERIMENTS.md#full-cohort-trufor-result)
 
 ## Phase 6 model decisions (5–6 December 2026)
 

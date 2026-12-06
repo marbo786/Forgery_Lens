@@ -14,7 +14,7 @@ AI341 Deep Neural Networks · Ghulam Ishaq Khan Institute
 
 OpenAI Codex assisted with implementing the ForgeryLens prototype, running and analyzing documented experiments, building and testing the Reference Studio demonstration, and drafting technical documentation. The project’s phase reports and experiment records document that involvement. This disclosure covers both engineering and writing assistance.
 
-Anthropic's Claude Code later assisted with the Phase 5 verification in the [audit and fix plan](AUDIT_AND_FIX_PLAN.md): checking private artifacts, reproducibility fixes, the five-fold baselines and the full-cohort TruFor run. It also assisted with the Phase 6 follow-ups (the dense mask-supervised detector, the TruFor ensemble, and the stride and int8 latency studies), the [project guide](GUIDE.md), and updates to the documentation, course report and studio. Its commits are marked with a `Co-Authored-By` line.
+Anthropic's Claude Code later assisted with the Phase 5 verification: checking private artifacts, reproducibility fixes, the five-fold baselines and the full-cohort TruFor run. It also assisted with the Phase 6 follow-ups (the dense mask-supervised detector, the TruFor ensemble, and the stride and int8 latency studies), the [project guide](GUIDE.md), and updates to the documentation, course report and studio. Its commits are marked with a `Co-Authored-By` line.
 
 ## Evidence for the submission
 

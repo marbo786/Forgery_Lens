@@ -37,13 +37,12 @@ Start with the [project guide](GUIDE.md), which explains the project end to end 
 | [Demo guide](DEMO_GUIDE.md) | The public studio, the local Streamlit detector and the reference studio |
 | [Deployment](DEPLOYMENT.md) | Cloudflare studio, the historical-model API and its settings |
 | [API contract](API_CONTRACT.md) | Endpoints, limits, headers, logging and the saved-result format |
-| [Audit and fix plan](AUDIT_AND_FIX_PLAN.md) | Known gaps and the plan to close them, with progress |
 
 ## Course records
 
 | Document | What it covers |
 | --- | --- |
 | [Authorship and AI disclosure](AUTHORSHIP_AND_AI_DISCLOSURE.md) | Who did what, and how AI assistance was used |
-| [Presentation outline](PRESENTATION_OUTLINE.md) | Rehearsal scaffold for the course presentation |
+| [Pitch and defense guide](PITCH_AND_DEFENSE.md) | Plain-language pitch, why the results fell short, why the project still holds up, and answers to hard questions |
 
 Earlier phases A–H, including the historical whole-image benchmark and the synthetic-model release, are in [research history](history/README.md).
