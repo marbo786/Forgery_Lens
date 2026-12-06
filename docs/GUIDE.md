@@ -210,10 +210,10 @@ Each run also has a check that its numbers come back. `tests/test_published_resu
 | Ablations, stress, attribution, size and latency | [Ablations](RECEIPT_ABLATIONS.md), [stress](RECEIPT_STRESS.md), [explainability](RECEIPT_EXPLAINABILITY.md), [Pareto](RECEIPT_PARETO.md) |
 | Independent recomputation of the headline metrics | [Independent audit](SINGLE_IMAGE_INDEPENDENT_AUDIT.md) |
 | Raw aggregate numbers | [`results/`](../results/README.md): each run's lock, summary and metrics JSON |
-| Why decisions were made | [Research decisions](RESEARCH_DECISIONS.md), [audit and fix plan](AUDIT_AND_FIX_PLAN.md) |
+| Why decisions were made | [Research decisions](RESEARCH_DECISIONS.md) |
 | What is deployed and what is left | [Project status](PROJECT_STATUS.md) |
 | Earlier phases A–H | [Research history](history/README.md) |
-| Presenting the project | [Presentation outline](PRESENTATION_OUTLINE.md) |
+| Presenting the project | [Pitch and defense guide](PITCH_AND_DEFENSE.md) |
 
 ## 10. Adding a new experiment
 
@@ -250,7 +250,7 @@ Phase 5 and 6 followed one checklist. Keep to it so new results stay comparable:
 ## 12. Licensing, privacy and authorship
 
 - **Code** is [MIT licensed](../LICENSE).
-- **AIForge-Doc v2** is CC BY-NC-SA 4.0. Weights trained on it are treated as inheriting those noncommercial share-alike terms. For that reason no checkpoint is published, and the weights stay local ([audit item 5.3](AUDIT_AND_FIX_PLAN.md#phase-5-reproducibility-and-private-artifacts-ws)).
+- **AIForge-Doc v2** is CC BY-NC-SA 4.0. Weights trained on it are treated as inheriting those noncommercial share-alike terms. For that reason no checkpoint is published, and the weights stay local ([checkpoint provenance](SINGLE_IMAGE_REPRODUCTION.md#pretrained-checkpoint-provenance)).
 - **Privacy.** The demos process uploads in memory and keep nothing. The public studio never uploads a user's image.
 - **Authorship.** Authors and their contributions, and how OpenAI Codex and Anthropic's Claude Code assisted, are recorded in the [authorship and AI disclosure](AUTHORSHIP_AND_AI_DISCLOSURE.md).
 

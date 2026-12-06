@@ -9,14 +9,14 @@ The [project guide](GUIDE.md) is the starting point. The [course report](Forgery
 | Public studio | Static Next.js export on [Cloudflare Workers](https://patient-cake-9531.marboo786.workers.dev/). It replays saved outputs for fictional specimens and previews other images locally. There is no live scoring mode. |
 | API | FastAPI service (`Dockerfile`, `render.yaml`) serving only the historical synthetic model's API. It has no web pages. The opt-in reference comparison studio is served to loopback clients only. |
 | CI | Lint, CPU pytest, studio typecheck, build and Chromium checks, and Docker container checks on every push and pull request to `main`. |
-| Research | Phase 5 of the audit plan is complete (5 December 2026): private artifacts verified by checksum, exports byte-identical, training fully seeded. The full-cohort TruFor baseline is at chance on CORD/SROIE and reaches 0.819 AUROC on WildReceipt; XFUND remains unscored. See [follow-up results](NEXT_EXPERIMENTS.md#full-cohort-trufor-result). A dense mask-supervised detector reaches 0.806 AUROC on the CORD/SROIE test over three seeds and meets 3 of 8 targets. See the [dense result](NEXT_EXPERIMENTS.md#dense-mask-supervised-detector). Three follow-ups (6 December 2026) are recorded:
+| Research | Phase 5 verification is complete (5 December 2026): private artifacts verified by checksum, exports byte-identical, training fully seeded. The full-cohort TruFor baseline is at chance on CORD/SROIE and reaches 0.819 AUROC on WildReceipt; XFUND remains unscored. See [follow-up results](NEXT_EXPERIMENTS.md#full-cohort-trufor-result). A dense mask-supervised detector reaches 0.806 AUROC on the CORD/SROIE test over three seeds and meets 3 of 8 targets. See the [dense result](NEXT_EXPERIMENTS.md#dense-mask-supervised-detector). Three follow-ups (6 December 2026) are recorded:
 
 - A TruFor ensemble did not help.
 - A 112 px stride cuts latency to 144 ms at −0.057 test AUROC.
 - Int8 inference was not worth it.
 
 See the [closing summary](NEXT_EXPERIMENTS.md#where-phase-5-and-6-leave-the-project). |
-| Open work | Hosted and physical-phone checks ([release checks](#receipt-studio-release-checks)), XFUND for TruFor, a fresh source-disjoint cohort and the untried Phase 6 model families. See the [audit and fix plan](AUDIT_AND_FIX_PLAN.md#phase-6-the-model-itself-research). |
+| Open work | Hosted and physical-phone checks ([release checks](#receipt-studio-release-checks)), XFUND for TruFor, a fresh source-disjoint cohort and the untried Phase 6 model families. See [open work](GUIDE.md#11-limitations-and-open-work) in the project guide. |
 
 ## Receipt Studio release checks
 
@@ -29,7 +29,6 @@ See the [closing summary](NEXT_EXPERIMENTS.md#where-phase-5-and-6-leave-the-proj
 
 After deployment, load the [Worker](https://patient-cake-9531.marboo786.workers.dev/) in dark and light mode at desktop and mobile widths. Replay a saved specimen, inspect the tile overlay, and try an unsupported PDF. Open interactive charts and adjust the development threshold. With JavaScript disabled, check that results, method and limits remain readable.
 
-[Archived Phase H container gate](history/PHASE_H_RELEASE.md)
 
 ## Historical synthetic release and Reference Studio
 
